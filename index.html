@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<meta name="theme-color" content="#f2ebe0">
+<meta name="color-scheme" content="light">
+<meta name="description" content="只属于你的私密留言墙：写下困惑、愿望和问题，等未来的自己回来回答。数据只保存在本机浏览器。">
+<meta property="og:title" content="回声墙 · 给未来的自己">
+<meta property="og:description" content="写下此刻的困惑、愿望与问题，等未来的你回来回答。只保存在当前浏览器，不上传、不联网。">
+<meta property="og:type" content="website">
+<title>回声墙 · 给未来的自己</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23f2ebe0'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23a94a30' stroke-width='4'/%3E%3Cpath d='M23 24h18v9H23zM23 37h18M31 33v8' fill='none' stroke='%23a94a30' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   回声墙 · 给未来的自己
+   单文件留言墙：HTML + CSS + 原生 JS，无任何外部依赖
+   目录：
+   1. 变量与基础
+   2. 顶部导航
+   3. 首屏与统计便签
+   4. 通用标题、按钮与表单
+   5. 写留言
+   6. 筛选栏
+   7. 留言卡片
+   8. 空状态
+   9. 页脚
+   10. 弹窗与提示
+   11. 响应式
+   ============================================================ */
+
+/* ---------- 1. 变量与基础 ---------- */
+:root {
+  --bg: #f2ebe0;
+  --bg-deep: #e8ddcc;
+  --paper: #fffdf8;
+  --paper-warm: #fbf6ec;
+  --ink: #2d2822;
+  --ink-soft: #554c40;
+  --muted: #746753;
+  --faint: #ad9f8b;
+  --line: #e2d6c3;
+  --line-strong: #d3c3ab;
+  --terracotta: #a94a30;
+  --terracotta-deep: #8d3d27;
+  --terracotta-soft: #f5e4dc;
+  --gold: #8a641f;
+  --gold-soft: #f6ecd5;
+  --slate: #4f6772;
+  --slate-soft: #e7eef0;
+  --sage: #54684a;
+  --sage-soft: #eaf0e3;
+  --danger: #a13a2f;
+  --danger-deep: #862d24;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "Times New Roman", serif;
+  --shadow-card: 0 18px 38px -28px rgba(73, 53, 28, .5), 0 2px 4px rgba(73, 53, 28, .05);
+  --shadow-lift: 0 26px 50px -30px rgba(73, 53, 28, .5), 0 3px 8px rgba(73, 53, 28, .06);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 92% -8%, rgba(214, 164, 92, .20), transparent 32rem),
+    radial-gradient(circle at -6% 30%, rgba(169, 74, 48, .06), transparent 24rem),
+    radial-gradient(rgba(59, 45, 27, .055) .7px, transparent .8px);
+  background-size: auto, auto, 8px 8px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.modal-open { overflow: hidden; }
+
+[hidden] { display: none !important; }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { -webkit-appearance: none; appearance: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:disabled { cursor: not-allowed; }
+textarea { -webkit-appearance: none; }
+img, svg { max-width: 100%; }
+a { color: inherit; }
+::selection { background: rgba(169, 74, 48, .18); }
+
+.icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: -.18em;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.t-confusion { --type-color: #9c462e; --type-soft: #f5e4dc; --tape-color: #d8ac9a; }
+.t-wish { --type-color: var(--gold); --type-soft: var(--gold-soft); --tape-color: #dfc892; }
+.t-question { --type-color: var(--slate); --type-soft: var(--slate-soft); --tape-color: #b7c7cc; }
+.t-other { --type-color: var(--sage); --type-soft: var(--sage-soft); --tape-color: #c1ceb5; }
+
+/* ---------- 2. 顶部导航 ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(242, 235, 224, .93);
+  border-bottom: 1px solid rgba(211, 195, 171, .55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.header-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+.brand-seal {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--terracotta);
+  border-radius: 50%;
+  color: var(--terracotta);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.brand-seal::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  border: 1px solid rgba(169, 74, 48, .35);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-text strong { font-family: var(--font-serif); font-size: 19px; font-weight: 700; letter-spacing: .08em; }
+.brand-text small { margin-top: 3px; color: var(--muted); font-size: 10px; letter-spacing: .12em; }
+
+.header-actions { display: flex; align-items: center; gap: 4px; }
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.ghost-btn:hover { background: rgba(255, 253, 248, .85); border-color: var(--line); color: var(--ink); }
+.ghost-btn:active { background: var(--paper-warm); }
+.ghost-btn .icon { width: 16px; height: 16px; }
+
+/* ---------- 3. 首屏与统计便签 ---------- */
+.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+.storage-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid #e2cba2;
+  border-radius: 12px;
+  background: #fbf2df;
+  color: #72531f;
+  font-size: 12.5px;
+  line-height: 1.75;
+  box-shadow: 0 8px 20px -18px rgba(80, 55, 20, .45);
+}
+.storage-notice > .icon { margin-top: 2px; width: 17px; height: 17px; color: #a47127; }
+.storage-notice p { flex: 1; min-width: 0; margin: 0; }
+.storage-notice .text-btn { flex: 0 0 auto; color: #8d5a16; text-decoration: underline; text-underline-offset: 3px; }
+
+.wx-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: rgba(255, 253, 248, .66);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+.wx-tip > .icon { margin-top: 2px; color: var(--sage); }
+.wx-tip p { flex: 1; min-width: 0; margin: 0; }
+.wx-tip .text-btn { flex: 0 0 auto; color: var(--terracotta); }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(240px, .55fr);
+  align-items: center;
+  gap: 28px 48px;
+  padding: 64px 0 48px;
+}
+.hero-copy { min-width: 0; }
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--terracotta);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .18em;
+}
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; opacity: .6; }
+
+.hero h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 52px;
+  font-size: clamp(36px, 5.7vw, 66px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -.01em;
+}
+.hero-accent {
+  display: inline-block;
+  color: var(--terracotta);
+  font-style: normal;
+  background-image: linear-gradient(transparent 72%, rgba(169, 74, 48, .14) 72%, rgba(169, 74, 48, .14) 95%, transparent 95%);
+  background-repeat: no-repeat;
+}
+.hero-lead {
+  max-width: 540px;
+  margin: 20px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.wall-summary {
+  position: relative;
+  justify-self: end;
+  width: 298px;
+  width: min(100%, 298px);
+  padding: 25px 23px 22px;
+  border: 1px solid #e6d9c5;
+  border-radius: 4px 4px 16px 4px;
+  background: #fffaf0;
+  box-shadow: 0 22px 44px -28px rgba(73, 53, 28, .58), 0 2px 4px rgba(73, 53, 28, .06);
+  transform: rotate(-1.3deg);
+}
+.wall-summary::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 78px;
+  height: 22px;
+  margin-left: -39px;
+  border-radius: 1px;
+  background-color: #d8c5a6;
+  background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, .36) 0 3px, transparent 3px 9px);
+  opacity: .88;
+  transform: rotate(2deg);
+  pointer-events: none;
+}
+.summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.stamp {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid rgba(169, 74, 48, .55);
+  color: var(--terracotta);
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.2;
+  transform: rotate(4deg);
+  opacity: .86;
+}
+.summary-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 15px 0 12px;
+}
+.summary-total strong {
+  font-family: var(--font-serif);
+  font-size: 56px;
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: -.02em;
+}
+.summary-total span { color: var(--muted); font-size: 13px; }
+.summary-lines p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 5px 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.summary-lines .dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; }
+.summary-lines .dot.pending { background: #b8893a; }
+.summary-lines .dot.answered { background: var(--sage); }
+.summary-note {
+  margin: 15px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+/* ---------- 4. 通用标题、按钮与表单 ---------- */
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.section-index {
+  margin: 0 0 7px;
+  color: var(--terracotta);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+.section-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .01em;
+}
+.section-aside {
+  max-width: 360px;
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.75;
+  text-align: right;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.btn .icon { width: 16px; height: 16px; }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fffaf0;
+  box-shadow: 0 12px 22px -14px rgba(45, 40, 34, .65);
+}
+.btn-primary:hover { background: var(--terracotta-deep); border-color: var(--terracotta-deep); color: #fffaf0; }
+
+.btn-secondary { background: #fffdf8; border-color: var(--line-strong); color: var(--ink-soft); }
+.btn-secondary:hover { background: #f8f1e5; border-color: var(--ink-soft); color: var(--ink); }
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff8f4;
+  box-shadow: 0 12px 22px -14px rgba(161, 58, 47, .55);
+}
+.btn-danger:hover { background: var(--danger-deep); border-color: var(--danger-deep); }
+
+.btn-small { min-height: 38px; padding: 0 15px; font-size: 12.5px; }
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: color .18s ease;
+}
+.text-btn:hover { color: var(--terracotta); }
+.text-btn .icon { width: 14px; height: 14px; }
+
+.form-error { flex: 1; min-width: 0; margin: 0; color: var(--danger); font-size: 12.5px; line-height: 1.6; }
+
+.type-fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.type-fieldset legend { margin: 0 0 9px; padding: 0; color: var(--muted); font-size: 11.5px; letter-spacing: .06em; }
+.type-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.type-option { position: relative; display: inline-flex; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.type-option input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 13px 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.type-chip .glyph {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--type-soft);
+  color: var(--type-color);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.type-option:hover .type-chip { border-color: var(--type-color); }
+.type-option input:checked + .type-chip {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fffaf0;
+  box-shadow: 0 10px 18px -14px rgba(45, 40, 34, .7);
+}
+.type-option input:checked + .type-chip .glyph { background: rgba(255, 250, 240, .15); color: #fffaf0; }
+.type-option input:focus + .type-chip { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+.type-option input:focus:not(:focus-visible) + .type-chip { outline: none; }
+
+.field-label { display: block; margin: 0 0 8px; color: var(--muted); font-size: 11.5px; letter-spacing: .06em; }
+
+.field-textarea {
+  display: block;
+  width: 100%;
+  min-height: 126px;
+  margin: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  outline: 0;
+  background: #fffefa;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.8;
+  resize: vertical;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.field-textarea:focus { border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(169, 74, 48, .10); }
+.field-textarea::placeholder { color: #82745f; opacity: 1; }
+
+.char-count { flex: 0 0 auto; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap; }
+
+/* ---------- 5. 写留言 ---------- */
+.composer-section { padding-bottom: 52px; }
+
+.composer {
+  position: relative;
+  padding: 28px 28px 22px;
+  border: 1px solid var(--line);
+  border-radius: 4px 18px 18px 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+.composer::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  right: 38px;
+  width: 92px;
+  height: 22px;
+  border-radius: 1px;
+  background-color: #d9c6a8;
+  background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, .36) 0 3px, transparent 3px 9px);
+  opacity: .84;
+  transform: rotate(1.6deg);
+  pointer-events: none;
+}
+
+.note-input-box {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fffefa;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.note-input-box:focus-within { border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(169, 74, 48, .10); }
+.note-input-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 126px;
+  max-height: 360px;
+  margin: 0;
+  padding: 15px 17px 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.85;
+  resize: vertical;
+}
+.note-input-box textarea::placeholder { color: #82745f; opacity: 1; }
+.note-input-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 15px 10px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.privacy-hint { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.privacy-hint .icon { width: 14px; height: 14px; color: var(--sage); }
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+/* ---------- 6. 筛选栏 ---------- */
+.filter-panel {
+  margin: 0 0 26px;
+  padding: 14px 16px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 253, 248, .58);
+}
+.filter-row { display: flex; align-items: flex-start; gap: 12px; padding: 5px 0; }
+.filter-label { flex: 0 0 30px; padding-top: 7px; color: var(--muted); font-size: 11.5px; line-height: 1.4; letter-spacing: .08em; }
+.chip-group { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.filter-chip:hover { border-color: var(--line-strong); background: #fffaf1; }
+.filter-chip .chip-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--type-color, var(--faint)); }
+.filter-chip .chip-count { color: var(--muted); font-size: 10.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.filter-chip.s-pending { --type-color: #b8893a; }
+.filter-chip.s-answered { --type-color: var(--sage); }
+.filter-chip.is-active { background: var(--ink); border-color: var(--ink); color: #fffaf0; }
+.filter-chip.is-active .chip-count { color: rgba(255, 250, 240, .62); }
+.filter-chip.is-active .chip-dot { background: #f5e2bb; }
+.filter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.filter-foot p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+#resetFilters { color: var(--terracotta); }
+
+/* ---------- 7. 留言卡片 ---------- */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  align-items: start;
+  gap: 30px 22px;
+}
+
+.note-card {
+  position: relative;
+  min-width: 0;
+  padding: 24px 22px 17px;
+  border: 1px solid var(--line);
+  border-radius: 4px 16px 16px 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.note-card::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 68px;
+  height: 20px;
+  margin-left: -34px;
+  border-radius: 1px;
+  background-color: var(--tape-color, #d8c5a6);
+  background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, .38) 0 3px, transparent 3px 9px);
+  opacity: .92;
+  transform: rotate(-1.2deg);
+  pointer-events: none;
+}
+.note-card.is-open { border-color: var(--line-strong); box-shadow: var(--shadow-lift); }
+
+.note-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+.type-badge { display: inline-flex; align-items: center; gap: 7px; color: var(--type-color); font-size: 12px; font-weight: 600; letter-spacing: .06em; white-space: nowrap; }
+.type-badge .glyph {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--type-soft);
+  color: var(--type-color);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.status-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 9px 0 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.status-toggle .status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; }
+.status-toggle .icon { width: 12px; height: 12px; opacity: .55; }
+.status-toggle.status-pending { color: var(--gold); background: rgba(246, 236, 213, .5); border: 1px dashed rgba(138, 100, 31, .45); }
+.status-toggle.status-pending .status-dot { background: #b8893a; }
+.status-toggle.status-answered { color: var(--sage); background: rgba(234, 240, 227, .75); border: 1px solid rgba(84, 104, 74, .32); }
+.status-toggle.status-answered .status-dot { background: var(--sage); }
+.status-toggle:hover { border-color: currentColor; }
+
+.note-content {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.85;
+  letter-spacing: .01em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.answer-preview {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 9px 11px;
+  border-left: 2px solid var(--sage);
+  border-radius: 0 8px 8px 0;
+  background: #f8f4ea;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.preview-label { flex: 0 0 auto; color: var(--sage); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+.preview-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.note-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.note-date { color: var(--muted); font-size: 11px; letter-spacing: .02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.detail-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffaf1;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.detail-toggle .icon { width: 13px; height: 13px; transition: transform .18s ease; }
+.detail-toggle:hover { border-color: var(--line-strong); color: var(--ink); }
+.detail-toggle[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #fffaf0; }
+.detail-toggle[aria-expanded="true"]:hover { border-color: var(--ink); color: #fffaf0; }
+.detail-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+
+.note-detail {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  animation: detailIn .2s ease both;
+}
+.answer-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--ink-soft); font-size: 11.5px; font-weight: 700; letter-spacing: .14em; }
+.answer-count { display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 999px; background: var(--sage-soft); color: var(--sage); font-size: 10.5px; font-weight: 500; letter-spacing: .02em; }
+
+.answer-timeline { position: relative; margin: 0; padding: 0 0 0 4px; list-style: none; }
+.answer-timeline::before { content: ""; position: absolute; top: 8px; bottom: 6px; left: 5px; width: 1px; background: linear-gradient(var(--line-strong), rgba(211, 195, 171, 0)); }
+.answer-item { position: relative; margin-bottom: 15px; padding-left: 22px; }
+.answer-item:last-child { margin-bottom: 0; }
+.answer-item::before { content: ""; position: absolute; top: 7px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--sage); }
+.answer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.answer-head time { color: var(--muted); font-size: 10.5px; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.answer-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  margin: -5px -2px -5px 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  transition: color .18s ease;
+}
+.answer-delete:hover { color: var(--danger); }
+.answer-text {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.answer-empty { margin: 0; padding: 13px 14px; border: 1px dashed var(--line); border-radius: 10px; background: #fbf7ef; color: var(--muted); font-size: 12px; line-height: 1.75; }
+
+.answer-form { margin-top: 14px; }
+.answer-form .field-textarea { min-height: 92px; padding: 11px 13px; }
+.answer-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+
+.note-admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  margin-top: 13px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+.note-admin .text-btn { min-height: 36px; color: var(--muted); font-size: 11.5px; }
+.note-admin .text-btn:hover { color: var(--ink); }
+.note-admin .text-danger:hover { color: var(--danger); }
+
+/* ---------- 8. 空状态 ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 22px 40px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  background: rgba(255, 253, 248, .52);
+  text-align: center;
+}
+.empty-art { display: block; width: 210px; max-width: 70%; height: auto; margin: 0 auto 4px; }
+.empty-state h3 { margin: 6px 0 7px; color: var(--ink); font-family: var(--font-serif); font-size: 23px; font-weight: 600; line-height: 1.35; letter-spacing: .01em; }
+.empty-state p { max-width: 390px; margin: 0 auto 18px; color: var(--muted); font-size: 12.5px; line-height: 1.85; }
+.empty-state .btn { min-width: 176px; }
+
+/* ---------- 9. 页脚 ---------- */
+.site-footer {
+  margin-top: 26px;
+  padding: 28px 0 36px;
+  padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(211, 195, 171, .55);
+  background: rgba(236, 226, 212, .32);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: center;
+}
+.footer-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.footer-privacy { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 4px; color: var(--ink-soft); font-size: 12px; }
+.footer-privacy .icon { width: 14px; height: 14px; color: var(--sage); }
+.site-footer p { max-width: 680px; margin: 4px auto; }
+.footer-brand { margin-top: 14px !important; color: var(--ink-soft); font-family: var(--font-serif); font-size: 12.5px; letter-spacing: .12em; }
+
+/* ---------- 10. 弹窗、提示与键盘焦点 ---------- */
+.modal-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(38, 31, 23, .46);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  touch-action: none;
+  animation: fadeIn .18s ease both;
+}
+.modal-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 48px);
+  padding: 28px 26px 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  outline: 0;
+  background: var(--paper);
+  box-shadow: 0 34px 80px -24px rgba(30, 22, 12, .45);
+  animation: modalIn .22s cubic-bezier(.2, .8, .2, 1) both;
+}
+.modal-card.modal-small { max-width: 430px; }
+.modal-card.modal-wide { max-width: 600px; }
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1;
+  transition: background-color .18s ease, color .18s ease;
+}
+.modal-close:hover { background: #f4ecdf; color: var(--ink); }
+
+.modal-kicker { margin: 0 0 7px; color: var(--terracotta); font-size: 10.5px; font-weight: 700; letter-spacing: .2em; }
+.modal-title { margin: 0 0 14px; padding-right: 28px; color: var(--ink); font-family: var(--font-serif); font-size: 26px; font-weight: 600; line-height: 1.35; letter-spacing: .01em; }
+.modal-card.modal-small .modal-title { font-size: 24px; }
+.modal-text { margin: 0 0 16px; color: var(--ink-soft); font-size: 13px; line-height: 1.85; }
+.modal-hint { margin: 12px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.75; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.modal-field-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.modal-field-foot .form-error { text-align: right; }
+
+.confirm-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(169, 74, 48, .25);
+  border-radius: 50%;
+  background: var(--terracotta-soft);
+  color: var(--terracotta);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.backup-text {
+  min-height: 180px;
+  height: 210px;
+  padding: 12px 13px;
+  overflow: auto;
+  background: #fbf7ef;
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre;
+  resize: none;
+  word-break: normal;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.import-text { min-height: 118px; font-size: 14px; line-height: 1.7; }
+
+.file-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: #fbf6ec;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.file-picker:hover { border-color: var(--terracotta); background: #fbf2e2; }
+.file-picker .file-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fffdf8;
+  color: var(--terracotta);
+}
+.file-picker .file-icon .icon { width: 18px; height: 18px; }
+.file-picker strong { display: block; color: var(--ink); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.file-picker small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.file-input:focus + .file-picker { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+.file-name { margin: 8px 0 0; color: var(--sage); font-size: 12px; line-height: 1.6; word-break: break-all; }
+
+.or-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: var(--muted); font-size: 11.5px; }
+.or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  z-index: 200;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 11px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fffaf0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+  box-shadow: 0 18px 40px -18px rgba(20, 15, 10, .65);
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity .2s ease, transform .2s ease;
+  pointer-events: none;
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes detailIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.btn:focus-visible,
+.ghost-btn:focus-visible,
+.filter-chip:focus-visible,
+.detail-toggle:focus-visible,
+.status-toggle:focus-visible,
+.text-btn:focus-visible,
+.answer-delete:focus-visible,
+.modal-close:focus-visible,
+.file-picker:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+}
+
+/* ---------- 11. 响应式 ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .note-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+  .note-card.is-open:hover { transform: none; box-shadow: var(--shadow-lift); }
+}
+
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; padding: 46px 0 34px; }
+  .wall-summary { display: none; }
+}
+
+@media (max-width: 700px) {
+  .section-aside { display: none; }
+  .section-heading { margin-bottom: 15px; }
+}
+
+@media (max-width: 640px) {
+  .header-inner { padding: 9px 14px; }
+  .header-actions { gap: 0; }
+  .ghost-btn { min-height: 36px; padding: 0 8px; gap: 5px; font-size: 12px; }
+  .brand-seal { width: 32px; height: 32px; font-size: 17px; }
+  .brand-text strong { font-size: 17px; }
+  .brand-text small { font-size: 9.5px; }
+
+  .wrap { padding: 0 16px; }
+  .storage-notice, .wx-tip { margin-top: 12px; padding: 11px 12px; gap: 8px; font-size: 12px; }
+  .storage-notice .text-btn, .wx-tip .text-btn { min-height: 28px; padding: 2px 2px; font-size: 11.5px; }
+
+  .hero { padding: 34px 0 27px; gap: 22px; }
+  .eyebrow { margin-bottom: 13px; font-size: 10.5px; letter-spacing: .16em; }
+  .hero h1 { font-size: 42px; line-height: 1.16; }
+  .hero-lead { margin-top: 15px; font-size: 13.5px; line-height: 1.85; }
+
+  .section-heading h2 { font-size: 23px; }
+  .composer-section { padding-bottom: 38px; }
+  .composer { padding: 22px 16px 16px; border-radius: 4px 15px 15px 15px; }
+  .composer::before { top: -10px; right: 20px; width: 74px; height: 19px; }
+  .type-fieldset legend { margin-bottom: 8px; }
+  .type-options { gap: 7px; }
+  .type-chip { min-height: 38px; padding: 0 11px 0 6px; gap: 6px; font-size: 12px; }
+  .type-chip .glyph { width: 24px; height: 24px; font-size: 11.5px; }
+  .note-input-box textarea { min-height: 112px; padding: 13px 14px 4px; font-size: 16px; }
+  .note-input-foot { padding: 5px 13px 9px; font-size: 11px; }
+  .composer-actions { flex-wrap: wrap; gap: 10px; margin-top: 13px; }
+  .composer-actions .btn { min-height: 44px; margin-left: auto; padding: 0 18px; }
+
+  .filter-panel { margin-bottom: 22px; padding: 12px 12px 9px; }
+  .filter-row { gap: 9px; padding: 4px 0; }
+  .filter-label { flex-basis: 28px; padding-top: 7px; font-size: 11px; }
+  .chip-group { gap: 6px; }
+  .filter-chip .chip-dot { display: none; }
+  .filter-chip { min-height: 34px; padding: 0 8px; font-size: 11.5px; }
+
+  .notes-grid { grid-template-columns: 1fr; gap: 26px; }
+  .note-card { padding: 22px 17px 15px; border-radius: 4px 15px 15px 15px; }
+  .note-card::before { top: -10px; width: 62px; height: 18px; margin-left: -31px; }
+  .note-top { margin-bottom: 12px; }
+  .note-content { margin-bottom: 13px; font-size: 16.5px; line-height: 1.85; }
+  .note-foot { padding-top: 11px; }
+  .detail-toggle { min-height: 36px; }
+  .answer-text { font-size: 14.5px; }
+
+  .empty-state { padding: 22px 15px 28px; }
+  .empty-art { width: 186px; }
+  .empty-state h3 { font-size: 21px; }
+  .empty-state p { margin-bottom: 16px; font-size: 12px; }
+
+  .site-footer { margin-top: 18px; padding: 24px 0 30px; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+  .footer-inner { padding: 0 16px; }
+  .site-footer p { font-size: 11.5px; }
+
+  .toast { bottom: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); font-size: 12px; }
+
+  .modal-layer { align-items: flex-end; padding: 0; }
+  .modal-card,
+  .modal-card.modal-small,
+  .modal-card.modal-wide {
+    max-width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    padding: 24px 18px 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 20px 20px 0 0;
+    animation-name: sheetIn;
+  }
+  .modal-title { padding-right: 30px; font-size: 24px; }
+  .modal-actions .btn { flex: 1 1 130px; }
+  .backup-text { height: 200px; font-size: 16px; line-height: 1.55; }
+  .import-text { font-size: 16px; }
+  .modal-text { font-size: 12.5px; }
+}
+
+@media (max-width: 380px) {
+  .brand-text small { display: none; }
+  .ghost-btn { padding: 0 6px; gap: 4px; }
+  .hero h1 { font-size: 38px; }
+  .modal-actions .btn { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="site-header">
+  <div class="header-inner">
+    <button type="button" class="brand" id="brandBtn" aria-label="回声墙，回到页面顶部">
+      <span class="brand-seal" aria-hidden="true">回</span>
+      <span class="brand-text">
+        <strong>回声墙</strong>
+        <small>给未来的自己</small>
+      </span>
+    </button>
+    <div class="header-actions">
+      <button type="button" class="ghost-btn" id="exportBtn" aria-label="导出备份" title="导出备份">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>导出备份</span>
+      </button>
+      <button type="button" class="ghost-btn" id="importBtn" aria-label="导入恢复" title="导入恢复">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V5m0 0L8 9m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>导入恢复</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- 存储异常提示：只在无法保存或数据异常时显示 -->
+  <div class="storage-notice" id="storageNotice" role="alert" hidden>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg>
+    <p id="storageNoticeText"></p>
+    <button type="button" class="text-btn" id="storageNoticeAction" hidden></button>
+  </div>
+
+  <!-- 微信内使用提示：只在微信里显示一次，可关闭 -->
+  <div class="wx-tip" id="wxTip" hidden>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    <p>你正在微信里使用。留言只保存在当前微信浏览器中，清理微信缓存或更换设备会丢失。建议偶尔用右上角「导出备份」里的「复制备份内容」留一份。</p>
+    <button type="button" class="text-btn" id="wxTipDismiss">知道了</button>
+  </div>
+
+  <!-- 首屏 -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <p class="eyebrow">只属于你的私密留言墙</p>
+      <h1 id="heroTitle">把此刻，<br><span class="hero-accent">留给未来。</span></h1>
+      <p class="hero-lead">有些问题现在没有答案，不代表以后也没有。先写下来，等时间给你回信。</p>
+    </div>
+    <aside class="wall-summary" aria-label="留言墙概况">
+      <div class="summary-head">
+        <span>这面墙</span>
+        <span class="stamp">私密</span>
+      </div>
+      <p class="summary-total"><strong id="statTotal">0</strong><span>条留言</span></p>
+      <div class="summary-lines">
+        <p><span class="dot pending" aria-hidden="true"></span><span><span id="statPending">0</span> 条还在等答案</span></p>
+        <p><span class="dot answered" aria-hidden="true"></span><span><span id="statAnswered">0</span> 条已经收到回信</span></p>
+      </div>
+      <p class="summary-note">只保存在这台设备里，不上传、不联网。</p>
+    </aside>
+  </section>
+
+  <!-- 写下留言 -->
+  <section class="composer-section" aria-labelledby="composerTitle">
+    <div class="section-heading">
+      <div>
+        <p class="section-index">01 / 写下</p>
+        <h2 id="composerTitle">贴一张新的留言</h2>
+      </div>
+      <p class="section-aside">不用想得很完整，先写下此刻最真实的那一句。</p>
+    </div>
+    <form class="composer" id="noteForm" novalidate>
+      <fieldset class="type-fieldset">
+        <legend>这是一条</legend>
+        <div class="type-options">
+          <label class="type-option t-confusion">
+            <input type="radio" name="noteType" value="困惑" checked>
+            <span class="type-chip"><span class="glyph" aria-hidden="true">惑</span>困惑</span>
+          </label>
+          <label class="type-option t-wish">
+            <input type="radio" name="noteType" value="愿望">
+            <span class="type-chip"><span class="glyph" aria-hidden="true">愿</span>愿望</span>
+          </label>
+          <label class="type-option t-question">
+            <input type="radio" name="noteType" value="提问">
+            <span class="type-chip"><span class="glyph" aria-hidden="true">问</span>提问</span>
+          </label>
+          <label class="type-option t-other">
+            <input type="radio" name="noteType" value="其他">
+            <span class="type-chip"><span class="glyph" aria-hidden="true">记</span>其他</span>
+          </label>
+        </div>
+      </fieldset>
+      <div class="note-input-box">
+        <label class="sr-only" for="newContent">留言内容</label>
+        <textarea id="newContent" name="content" rows="4" maxlength="2000" required placeholder="此刻的困惑、愿望，或是一个想问未来的问题……"></textarea>
+        <div class="note-input-foot">
+          <span class="privacy-hint"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>只保存在本机</span>
+          <span class="char-count" id="newCount">0 / 2000</span>
+        </div>
+      </div>
+      <div class="composer-actions">
+        <p class="form-error" id="noteError" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary">贴到墙上<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 留言墙 -->
+  <section class="wall-section" aria-labelledby="wallTitle">
+    <div class="section-heading">
+      <div>
+        <p class="section-index">02 / 等待</p>
+        <h2 id="wallTitle">墙上的留言</h2>
+      </div>
+      <p class="section-aside">按写下时间倒序排列。等有了答案，再回来给它写一封回信。</p>
+    </div>
+
+    <div class="filter-panel" id="filterPanel" hidden>
+      <div class="filter-row">
+        <span class="filter-label">类型</span>
+        <div class="chip-group" id="typeFilters" role="group" aria-label="按类型筛选"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">状态</span>
+        <div class="chip-group" id="statusFilters" role="group" aria-label="按状态筛选"></div>
+      </div>
+      <div class="filter-foot">
+        <p id="resultSummary" aria-live="polite">共 0 条留言</p>
+        <button type="button" class="text-btn" id="resetFilters" hidden>清除筛选</button>
+      </div>
+    </div>
+
+    <div id="notesArea"></div>
+  </section>
+</main>
+
+<!-- 页脚 -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-privacy">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <span id="footerPrivacy">所有留言只保存在当前浏览器里 · 不上传、不联网</span>
+    </p>
+    <p id="footerBackup">清理浏览器数据会导致留言丢失，记得偶尔导出备份。</p>
+    <p class="footer-brand">回声墙 · 写于此刻，答于将来</p>
+  </div>
+</footer>
+
+<!-- 编辑留言弹窗 -->
+<div class="modal-layer" id="editModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" tabindex="-1">
+    <button type="button" class="modal-close" data-close aria-label="关闭">&times;</button>
+    <p class="modal-kicker">修改留言</p>
+    <h2 class="modal-title" id="editModalTitle">把话重新说一遍</h2>
+    <form id="editForm" novalidate>
+      <input type="hidden" id="editId">
+      <fieldset class="type-fieldset">
+        <legend>这是一条</legend>
+        <div class="type-options">
+          <label class="type-option t-confusion">
+            <input type="radio" name="editType" value="困惑" checked>
+            <span class="type-chip"><span class="glyph" aria-hidden="true">惑</span>困惑</span>
+          </label>
+          <label class="type-option t-wish">
+            <input type="radio" name="editType" value="愿望">
+            <span class="type-chip"><span class="glyph" aria-hidden="true">愿</span>愿望</span>
+          </label>
+          <label class="type-option t-question">
+            <input type="radio" name="editType" value="提问">
+            <span class="type-chip"><span class="glyph" aria-hidden="true">问</span>提问</span>
+          </label>
+          <label class="type-option t-other">
+            <input type="radio" name="editType" value="其他">
+            <span class="type-chip"><span class="glyph" aria-hidden="true">记</span>其他</span>
+          </label>
+        </div>
+      </fieldset>
+      <label class="sr-only" for="editContent">留言内容</label>
+      <textarea class="field-textarea" id="editContent" rows="6" maxlength="2000" required data-autofocus></textarea>
+      <div class="modal-field-foot">
+        <span class="char-count" id="editCount">0 / 2000</span>
+        <p class="form-error" id="editError" role="alert" hidden></p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close>取消</button>
+        <button type="submit" class="btn btn-primary">保存修改</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="modal-layer" id="confirmModal" hidden>
+  <div class="modal-backdrop" data-confirm-cancel></div>
+  <div class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" tabindex="-1">
+    <button type="button" class="modal-close" data-confirm-cancel aria-label="关闭">&times;</button>
+    <div class="confirm-mark" aria-hidden="true">!</div>
+    <h2 class="modal-title" id="confirmTitle"></h2>
+    <p class="modal-text" id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="confirmCancel" data-confirm-cancel data-autofocus>再想想</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导出备份弹窗 -->
+<div class="modal-layer" id="backupModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="backupTitle" tabindex="-1" data-autofocus>
+    <button type="button" class="modal-close" data-close aria-label="关闭">&times;</button>
+    <p class="modal-kicker" id="backupKicker">备份</p>
+    <h2 class="modal-title" id="backupTitle">把整面墙收好</h2>
+    <p class="modal-text" id="backupMessage"></p>
+    <label class="field-label" for="backupText">备份内容</label>
+    <textarea class="field-textarea backup-text" id="backupText" readonly wrap="off" spellcheck="false"></textarea>
+    <p class="modal-hint" id="backupHint"></p>
+    <div class="modal-actions backup-actions">
+      <button type="button" class="btn btn-secondary" id="downloadBackupBtn">下载 JSON 文件</button>
+      <button type="button" class="btn btn-primary" id="copyBackupBtn">复制备份内容</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入恢复弹窗 -->
+<div class="modal-layer" id="importModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="importTitle" tabindex="-1" data-autofocus>
+    <button type="button" class="modal-close" data-close aria-label="关闭">&times;</button>
+    <p class="modal-kicker">恢复</p>
+    <h2 class="modal-title" id="importTitle">把备份带回来</h2>
+    <p class="modal-text">可以选一份之前导出的 JSON 文件，也可以直接粘贴备份文本。</p>
+    <input type="file" id="importFile" class="sr-only file-input" accept=".json,application/json,text/plain">
+    <label class="file-picker" for="importFile">
+      <span class="file-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 16V5m0 0L8 9m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+      <span><strong>选择备份文件</strong><small>点这里选择 .json 文件</small></span>
+    </label>
+    <p class="file-name" id="importFileName" hidden></p>
+    <div class="or-divider"><span>或者，粘贴备份文本</span></div>
+    <label class="field-label" for="importText">备份文本</label>
+    <textarea class="field-textarea import-text" id="importText" rows="5" placeholder="把之前复制的备份内容粘贴到这里……" spellcheck="false"></textarea>
+    <p class="form-error" id="importError" role="alert" hidden></p>
+    <p class="modal-hint" id="importHint">导入会覆盖当前墙上的全部留言，且无法撤销。建议先导出一份当前备份。</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" data-close>取消</button>
+      <button type="button" class="btn btn-primary" id="importSubmitBtn">导入备份</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 常量、状态与工具函数
+     ============================================================ */
+
+  var APP_NAME = '回声墙';
+  var DATA_VERSION = 1;
+  var STORAGE_KEY = 'echoWall.v1';
+  var TIP_KEY = 'echoWall.v1.wxTipDismissed';
+  var MAX_LEN = 2000;
+  var MAX_IMPORT_NOTES = 5000;
+
+  var TYPES = ['困惑', '愿望', '提问', '其他'];
+  var TYPE_META = {
+    '困惑': { className: 't-confusion', glyph: '惑' },
+    '愿望': { className: 't-wish', glyph: '愿' },
+    '提问': { className: 't-question', glyph: '问' },
+    '其他': { className: 't-other', glyph: '记' }
+  };
+  var STATUS_TEXT = { pending: '待解答', answered: '已回答' };
+  var isWeChat = /MicroMessenger/i.test(navigator.userAgent || '');
+
+  var state = {
+    notes: [],
+    filterType: 'all',
+    filterStatus: 'all',
+    expandedId: null,
+    drafts: {},
+    rawLoadError: null
+  };
+
+  var els = {};
+  var activeModal = null;
+  var modalReturnFocus = null;
+  var confirmAction = null;
+  var confirmCancel = null;
+  var pendingImport = null;
+  var toastTimer = null;
+  var hideToastTimer = null;
+  var storageNoticeKind = null;
+  var storageNoticeAction = null;
+  var backupMode = 'normal';
+  var backupTextValue = '';
+  var storageAvailable = false;
+
+  var ICONS = {
+    swap: '<path d="M7 7h10l-3-3"/><path d="M17 17H7l3 3"/>',
+    chevron: '<path d="M6 9l6 6 6-6"/>',
+    reply: '<path d="M9 17l-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/>',
+    pencil: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>',
+    trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M7 7l1 13h8l1-13"/><path d="M10 11v6M14 11v6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    download: '<path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+    upload: '<path d="M12 16V5m0 0L8 9m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'
+  };
+
+  function icon(name, className) {
+    return '<svg class="icon' + (className ? ' ' + className : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
+  }
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function pad2(value) {
+    return value < 10 ? '0' + value : '' + value;
+  }
+
+  function formatTime(timestamp) {
+    var d = new Date(timestamp);
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function isoTime(timestamp) {
+    try {
+      return new Date(timestamp).toISOString();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function fileStamp() {
+    var d = new Date();
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
+  }
+
+  var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return ESC_MAP[char];
+    });
+  }
+
+  function normalizeText(value) {
+    if (typeof value !== 'string') return '';
+    return value.replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, '');
+  }
+
+  function parseTime(value) {
+    if (typeof value === 'number' && isFinite(value) && value > 0) {
+      var d = new Date(value);
+      if (!isNaN(d.getTime())) return value;
+    }
+    if (typeof value === 'string' && value) {
+      var t = Date.parse(value);
+      if (!isNaN(t) && t > 0) return t;
+    }
+    return null;
+  }
+
+  function closestAttr(node, attr) {
+    while (node && node !== document) {
+      if (node.nodeType === 1 && node.getAttribute && node.getAttribute(attr) !== null) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function typeMeta(type) {
+    return TYPE_META[type] || TYPE_META['其他'];
+  }
+
+  function statusText(status) {
+    return STATUS_TEXT[status] || '待解答';
+  }
+
+  function findNote(noteId) {
+    for (var i = 0; i < state.notes.length; i++) {
+      if (state.notes[i].id === noteId) return state.notes[i];
+    }
+    return null;
+  }
+
+  function findAnswerIndex(note, answerId) {
+    for (var i = 0; i < note.answers.length; i++) {
+      if (note.answers[i].id === answerId) return i;
+    }
+    return -1;
+  }
+
+  function totalAnswers(notes) {
+    var total = 0;
+    for (var i = 0; i < notes.length; i++) total += notes[i].answers.length;
+    return total;
+  }
+
+  /* 让当前筛选尽量保留刚刚操作的留言，避免它“写完就消失” */
+  function ensureNoteVisible(note) {
+    var relaxed = false;
+    if (state.filterType !== 'all' && state.filterType !== note.type) {
+      state.filterType = 'all';
+      relaxed = true;
+    }
+    if (state.filterStatus !== 'all' && state.filterStatus !== note.status) {
+      state.filterStatus = 'all';
+      relaxed = true;
+    }
+    return relaxed;
+  }
+
+  function getVisibleNotes() {
+    var visible = [];
+    for (var i = 0; i < state.notes.length; i++) {
+      var note = state.notes[i];
+      if (state.filterType !== 'all' && note.type !== state.filterType) continue;
+      if (state.filterStatus !== 'all' && note.status !== state.filterStatus) continue;
+      visible.push(note);
+    }
+    visible.sort(function (a, b) {
+      return b.createdAt - a.createdAt;
+    });
+    return visible;
+  }
+
+  /* ============================================================
+     2. 数据校验、读取与备份格式
+     ============================================================ */
+
+  function buildNoteFromData(raw, index) {
+    if (!raw || typeof raw !== 'object') {
+      throw new Error('第 ' + (index + 1) + ' 条留言格式不正确。');
+    }
+    if (typeof raw.content !== 'string') {
+      throw new Error('第 ' + (index + 1) + ' 条留言缺少内容。');
+    }
+    var content = normalizeText(raw.content);
+    if (!content) throw new Error('第 ' + (index + 1) + ' 条留言的内容为空。');
+    if (content.length > MAX_LEN) throw new Error('第 ' + (index + 1) + ' 条留言超过 ' + MAX_LEN + ' 字。');
+
+    if (TYPES.indexOf(raw.type) === -1) {
+      throw new Error('第 ' + (index + 1) + ' 条留言的类型无法识别。');
+    }
+    var createdAt = parseTime(raw.createdAt);
+    if (!createdAt) throw new Error('第 ' + (index + 1) + ' 条留言的创建时间无法识别。');
+
+    var answers = [];
+    if (raw.answers !== undefined && raw.answers !== null) {
+      if (!Array.isArray(raw.answers)) {
+        throw new Error('第 ' + (index + 1) + ' 条留言的回信格式不正确。');
+      }
+      for (var j = 0; j < raw.answers.length; j++) {
+        var answer = raw.answers[j];
+        if (!answer || typeof answer !== 'object') {
+          throw new Error('第 ' + (index + 1) + ' 条留言的回信格式不正确。');
+        }
+        if (typeof answer.content !== 'string') {
+          throw new Error('第 ' + (index + 1) + ' 条留言有一封回信缺少内容。');
+        }
+        var answerContent = normalizeText(answer.content);
+        if (!answerContent) {
+          throw new Error('第 ' + (index + 1) + ' 条留言有一封回信的内容为空。');
+        }
+        if (answerContent.length > MAX_LEN) {
+          throw new Error('第 ' + (index + 1) + ' 条留言有一封回信超过 ' + MAX_LEN + ' 字。');
+        }
+        var answerTime = parseTime(answer.createdAt);
+        if (!answerTime) {
+          throw new Error('第 ' + (index + 1) + ' 条留言有一封回信的时间无法识别。');
+        }
+        answers.push({ id: uid('a'), content: answerContent, createdAt: answerTime });
+      }
+      answers.sort(function (a, b) {
+        return a.createdAt - b.createdAt;
+      });
+    }
+
+    var status = raw.status === 'answered' || raw.status === 'pending' ? raw.status : (answers.length ? 'answered' : 'pending');
+    return {
+      id: uid('n'),
+      type: raw.type,
+      content: content,
+      createdAt: createdAt,
+      status: status,
+      answers: answers
+    };
+  }
+
+  function extractNoteList(data) {
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === 'object' && Array.isArray(data.notes)) return data.notes;
+    return null;
+  }
+
+  function parseBackupText(text) {
+    var rawText = String(text == null ? '' : text).replace(/^\uFEFF/, '').replace(/^\s+|\s+$/g, '');
+    if (!rawText) throw new Error('请先选择备份文件，或粘贴备份文本。');
+
+    var data;
+    try {
+      data = JSON.parse(rawText);
+    } catch (e) {
+      throw new Error('备份内容不是有效的 JSON，请检查是否复制完整。');
+    }
+
+    if (data && typeof data === 'object' && !Array.isArray(data) && typeof data.version === 'number' && data.version > DATA_VERSION) {
+      throw new Error('这份备份来自更新版本的「回声墙」，当前页面无法读取。');
+    }
+
+    var list = extractNoteList(data);
+    if (!list) throw new Error('没有在备份里找到留言列表，请确认这是「回声墙」导出的备份。');
+    if (list.length > MAX_IMPORT_NOTES) throw new Error('备份里的留言超过 ' + MAX_IMPORT_NOTES + ' 条，无法导入。');
+
+    var notes = [];
+    for (var i = 0; i < list.length; i++) notes.push(buildNoteFromData(list[i], i));
+    return notes;
+  }
+
+  function checkStorage() {
+    try {
+      var testKey = '__echo_wall_storage_test__';
+      window.localStorage.setItem(testKey, '1');
+      window.localStorage.removeItem(testKey);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readStoredState() {
+    var raw;
+    try {
+      raw = window.localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      return { notes: [], error: 'unavailable' };
+    }
+    if (!raw) return { notes: [] };
+
+    var data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      return { notes: [], error: 'corrupt', raw: raw };
+    }
+
+    if (data && typeof data === 'object' && !Array.isArray(data) && typeof data.version === 'number' && data.version > DATA_VERSION) {
+      return { notes: [], error: 'corrupt', raw: raw };
+    }
+
+    var list = extractNoteList(data);
+    if (!list) return { notes: [], error: 'corrupt', raw: raw };
+
+    var notes = [];
+    var skipped = 0;
+    for (var i = 0; i < list.length; i++) {
+      try {
+        notes.push(buildNoteFromData(list[i], i));
+      } catch (e) {
+        skipped++;
+      }
+    }
+    if (skipped > 0) return { notes: notes, error: 'partial', skipped: skipped };
+    return { notes: notes };
+  }
+
+  function buildBackupPayload() {
+    var notes = [];
+    for (var i = 0; i < state.notes.length; i++) {
+      var note = state.notes[i];
+      var answers = [];
+      for (var j = 0; j < note.answers.length; j++) {
+        var answer = note.answers[j];
+        answers.push({
+          id: answer.id,
+          content: answer.content,
+          createdAt: isoTime(answer.createdAt)
+        });
+      }
+      notes.push({
+        id: note.id,
+        type: note.type,
+        content: note.content,
+        createdAt: isoTime(note.createdAt),
+        status: note.status,
+        answers: answers
+      });
+    }
+    return {
+      app: APP_NAME,
+      version: DATA_VERSION,
+      exportedAt: isoTime(Date.now()),
+      notes: notes
+    };
+  }
+
+  /* ============================================================
+     3. 渲染：统计、筛选与留言墙
+     ============================================================ */
+
+  function emptyArt() {
+    return '<svg class="empty-art" viewBox="0 0 220 150" role="img" aria-label="空白的留言墙插画">'
+      + '<circle cx="108" cy="76" r="62" fill="#eadcc7" opacity=".6"/>'
+      + '<path d="M14 128c30-8 56-7 82-1 30 7 66 8 110-3" fill="none" stroke="#c7b69d" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2 7"/>'
+      + '<g transform="rotate(-5 82 70)">'
+      + '<rect x="41" y="31" width="82" height="78" rx="3" fill="#fffdf8" stroke="#baa88f" stroke-width="1.4"/>'
+      + '<rect x="66" y="20" width="34" height="13" fill="#d8b98e" opacity=".65" transform="rotate(3 83 26)"/>'
+      + '<path d="M57 57h48M57 70h38M57 83h28" fill="none" stroke="#d3c4ae" stroke-width="1.6" stroke-linecap="round"/>'
+      + '</g>'
+      + '<g transform="rotate(6 153 86)">'
+      + '<rect x="125" y="55" width="57" height="58" rx="3" fill="#fbf5e9" stroke="#baa88f" stroke-width="1.4"/>'
+      + '<path d="M137 74h33M137 87h25M137 100h17" fill="none" stroke="#d3c4ae" stroke-width="1.6" stroke-linecap="round"/>'
+      + '</g>'
+      + '<path d="M160 43c10-11 26-13 39-3" fill="none" stroke="#a94a30" stroke-width="1.6" stroke-linecap="round"/>'
+      + '<path d="M190 33l9 7-10 3" fill="none" stroke="#a94a30" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '</svg>';
+  }
+
+  function updateSummary() {
+    var pending = 0;
+    var answered = 0;
+    for (var i = 0; i < state.notes.length; i++) {
+      if (state.notes[i].status === 'answered') answered++;
+      else pending++;
+    }
+    els.statTotal.textContent = String(state.notes.length);
+    els.statPending.textContent = String(pending);
+    els.statAnswered.textContent = String(answered);
+  }
+
+  function renderFilters() {
+    var typeCounts = { all: state.notes.length };
+    var statusCounts = { all: state.notes.length, pending: 0, answered: 0 };
+    for (var t = 0; t < TYPES.length; t++) typeCounts[TYPES[t]] = 0;
+
+    for (var i = 0; i < state.notes.length; i++) {
+      var note = state.notes[i];
+      if (typeCounts[note.type] === undefined) typeCounts[note.type] = 0;
+      typeCounts[note.type]++;
+      if (statusCounts[note.status] === undefined) statusCounts[note.status] = 0;
+      statusCounts[note.status]++;
+    }
+
+    var typeHtml = '<button type="button" class="filter-chip' + (state.filterType === 'all' ? ' is-active' : '') + '" data-filter-type="all" aria-pressed="' + (state.filterType === 'all' ? 'true' : 'false') + '">全部<span class="chip-count">' + typeCounts.all + '</span></button>';
+    for (var j = 0; j < TYPES.length; j++) {
+      var type = TYPES[j];
+      var meta = typeMeta(type);
+      var active = state.filterType === type;
+      typeHtml += '<button type="button" class="filter-chip ' + meta.className + (active ? ' is-active' : '') + '" data-filter-type="' + esc(type) + '" aria-pressed="' + (active ? 'true' : 'false') + '"><span class="chip-dot" aria-hidden="true"></span>' + esc(type) + '<span class="chip-count">' + typeCounts[type] + '</span></button>';
+    }
+    els.typeFilters.innerHTML = typeHtml;
+
+    var statuses = [
+      { key: 'all', label: '全部', className: '' },
+      { key: 'pending', label: '待解答', className: 's-pending' },
+      { key: 'answered', label: '已回答', className: 's-answered' }
+    ];
+    var statusHtml = '';
+    for (var k = 0; k < statuses.length; k++) {
+      var item = statuses[k];
+      var isActive = state.filterStatus === item.key;
+      statusHtml += '<button type="button" class="filter-chip' + (item.className ? ' ' + item.className : '') + (isActive ? ' is-active' : '') + '" data-filter-status="' + item.key + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">';
+      if (item.className) statusHtml += '<span class="chip-dot" aria-hidden="true"></span>';
+      statusHtml += item.label + '<span class="chip-count">' + (statusCounts[item.key] || 0) + '</span></button>';
+    }
+    els.statusFilters.innerHTML = statusHtml;
+
+    var filtering = state.filterType !== 'all' || state.filterStatus !== 'all';
+    var visibleCount = getVisibleNotes().length;
+    els.resultSummary.textContent = filtering
+      ? '找到 ' + visibleCount + ' 条留言 · 共 ' + state.notes.length + ' 条'
+      : '共 ' + state.notes.length + ' 条留言';
+    els.resetFilters.hidden = !filtering;
+    els.filterPanel.hidden = state.notes.length === 0;
+  }
+
+  function detailHTML(note) {
+    var html = '<div class="note-detail" id="note-detail-' + esc(note.id) + '">';
+    html += '<div class="answer-heading"><span>回信</span><span class="answer-count">' + note.answers.length + ' 封</span></div>';
+
+    if (note.answers.length > 0) {
+      html += '<ol class="answer-timeline">';
+      for (var i = 0; i < note.answers.length; i++) {
+        var answer = note.answers[i];
+        html += '<li class="answer-item">';
+        html += '<div class="answer-head">';
+        html += '<time datetime="' + esc(isoTime(answer.createdAt)) + '">' + esc(formatTime(answer.createdAt)) + '</time>';
+        html += '<button type="button" class="answer-delete" data-action="delete-answer" data-answer-id="' + esc(answer.id) + '" aria-label="删除这封回信">删除</button>';
+        html += '</div>';
+        html += '<p class="answer-text">' + esc(answer.content) + '</p>';
+        html += '</li>';
+      }
+      html += '</ol>';
+    } else {
+      html += '<p class="answer-empty">还没有回信。<br>等你想清楚时，再回来写给自己。</p>';
+    }
+
+    html += '<form class="answer-form" data-answer-form="1" novalidate>';
+    html += '<label class="sr-only" for="answer-input-' + esc(note.id) + '">回信内容</label>';
+    html += '<textarea class="field-textarea" id="answer-input-' + esc(note.id) + '" data-answer-input="1" maxlength="' + MAX_LEN + '" rows="3" placeholder="现在的你，想对那时的自己说些什么？">' + esc(state.drafts[note.id] || '') + '</textarea>';
+    html += '<div class="answer-form-foot">';
+    html += '<p class="form-error" data-answer-error role="alert" hidden></p>';
+    html += '<button type="submit" class="btn btn-primary btn-small">' + icon('reply') + '贴上回信</button>';
+    html += '</div>';
+    html += '</form>';
+
+    html += '<div class="note-admin">';
+    html += '<button type="button" class="text-btn" data-action="edit-note">' + icon('pencil') + '编辑留言</button>';
+    html += '<button type="button" class="text-btn text-danger" data-action="delete-note">' + icon('trash') + '删除留言</button>';
+    html += '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  function noteCardHTML(note) {
+    var meta = typeMeta(note.type);
+    var isOpen = state.expandedId === note.id;
+    var answerCount = note.answers.length;
+    var nextStatus = note.status === 'answered' ? '待解答' : '已回答';
+    var toggleLabel = isOpen ? '收起' : (answerCount > 0 ? '查看 ' + answerCount + ' 封回信' : '写回信');
+
+    var html = '<article class="note-card ' + meta.className + ' is-' + note.status + (isOpen ? ' is-open' : '') + '" data-note-id="' + esc(note.id) + '">';
+
+    html += '<div class="note-top">';
+    html += '<span class="type-badge"><span class="glyph" aria-hidden="true">' + esc(meta.glyph) + '</span>' + esc(note.type) + '</span>';
+    html += '<button type="button" class="status-toggle status-' + note.status + '" data-action="toggle-status" aria-label="当前状态：' + statusText(note.status) + '，点击改为' + nextStatus + '" title="点击改为' + nextStatus + '">';
+    html += '<span class="status-dot" aria-hidden="true"></span>' + statusText(note.status) + icon('swap');
+    html += '</button>';
+    html += '</div>';
+
+    html += '<p class="note-content">' + esc(note.content) + '</p>';
+
+    if (answerCount > 0) {
+      var latest = note.answers[answerCount - 1];
+      html += '<div class="answer-preview"><span class="preview-label">最近回信</span><span class="preview-text">' + esc(latest.content.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '')) + '</span></div>';
+    }
+
+    html += '<div class="note-foot">';
+    html += '<time class="note-date" datetime="' + esc(isoTime(note.createdAt)) + '">' + esc(formatTime(note.createdAt)) + '</time>';
+    html += '<button type="button" class="detail-toggle" data-action="toggle-detail" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="note-detail-' + esc(note.id) + '">' + toggleLabel + icon('chevron') + '</button>';
+    html += '</div>';
+
+    if (isOpen) html += detailHTML(note);
+    html += '</article>';
+    return html;
+  }
+
+  function emptyStateHTML(kind) {
+    if (kind === 'filtered') {
+      return '<div class="empty-state">'
+        + emptyArt()
+        + '<h3>没有符合条件的留言</h3>'
+        + '<p>换一个类型或状态看看，或者把筛选清空。墙上的每一条留言都还在。</p>'
+        + '<button type="button" class="btn btn-primary" data-action="clear-filters">清除筛选</button>'
+        + '</div>';
+    }
+    return '<div class="empty-state">'
+      + emptyArt()
+      + '<h3>墙上还空着</h3>'
+      + '<p>哪怕只是一句「我有点迷茫」，也是此刻真实的你。先写下来，等以后有了答案，再回来写一封回信。</p>'
+      + '<button type="button" class="btn btn-primary" data-action="focus-composer">写下第一条留言' + icon('arrow') + '</button>'
+      + '</div>';
+  }
+
+  function renderWall() {
+    var total = state.notes.length;
+    if (total === 0) {
+      els.notesArea.innerHTML = emptyStateHTML('none');
+      return;
+    }
+    var visible = getVisibleNotes();
+    if (visible.length === 0) {
+      els.notesArea.innerHTML = emptyStateHTML('filtered');
+      return;
+    }
+    var cards = [];
+    for (var i = 0; i < visible.length; i++) cards.push(noteCardHTML(visible[i]));
+    els.notesArea.innerHTML = '<div class="notes-grid">' + cards.join('') + '</div>';
+  }
+
+  function render() {
+    updateSummary();
+    renderFilters();
+    renderWall();
+  }
+
+  /* ============================================================
+     4. 提示条、轻提示与弹窗控制
+     ============================================================ */
+
+  function showToast(message) {
+    if (!message) return;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    if (hideToastTimer) window.clearTimeout(hideToastTimer);
+    els.toast.textContent = message;
+    els.toast.hidden = false;
+    els.toast.classList.remove('is-show');
+    els.toast.offsetWidth;
+    els.toast.classList.add('is-show');
+    toastTimer = window.setTimeout(function () {
+      els.toast.classList.remove('is-show');
+      hideToastTimer = window.setTimeout(function () {
+        if (!els.toast.classList.contains('is-show')) els.toast.hidden = true;
+      }, 230);
+    }, 2800);
+  }
+
+  function showStorageNotice(kind, message, actionLabel, action) {
+    storageNoticeKind = kind;
+    storageNoticeAction = action || null;
+    els.storageNoticeText.textContent = message;
+    if (actionLabel && action) {
+      els.storageNoticeAction.textContent = actionLabel;
+      els.storageNoticeAction.hidden = false;
+    } else {
+      els.storageNoticeAction.textContent = '';
+      els.storageNoticeAction.hidden = true;
+    }
+    els.storageNotice.hidden = false;
+  }
+
+  function hideStorageNotice(kind) {
+    if (!els.storageNotice) return;
+    if (kind && storageNoticeKind !== kind) return;
+    els.storageNotice.hidden = true;
+    storageNoticeKind = null;
+    storageNoticeAction = null;
+  }
+
+  function focusNoScroll(el) {
+    if (!el) return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch (e) {
+      try { el.focus(); } catch (e2) {}
+    }
+  }
+
+  function focusAndReveal(el) {
+    if (!el) return;
+    try { el.focus(); } catch (e) {}
+  }
+
+  function showModal(modal) {
+    if (!modal) return;
+    if (!activeModal) {
+      modalReturnFocus = document.activeElement || null;
+    } else if (activeModal !== modal) {
+      activeModal.hidden = true;
+    }
+    activeModal = modal;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    var target = modal.querySelector('[data-autofocus]') || modal.querySelector('.modal-card');
+    window.setTimeout(function () {
+      if (activeModal === modal) focusNoScroll(target);
+    }, 40);
+  }
+
+  function closeModal() {
+    if (!activeModal) return;
+    activeModal.hidden = true;
+    activeModal = null;
+    document.body.classList.remove('modal-open');
+    var target = modalReturnFocus;
+    modalReturnFocus = null;
+    if (target && document.body.contains(target)) focusNoScroll(target);
+  }
+
+  function getFocusable(modal) {
+    var nodes = modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    var list = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (node.getAttribute('type') === 'hidden') continue;
+      if (node.disabled || node.hidden) continue;
+      if (node.getAttribute('aria-hidden') === 'true') continue;
+      if (node.offsetParent === null && node !== document.activeElement) continue;
+      list.push(node);
+    }
+    return list;
+  }
+
+  function showConfirm(options) {
+    confirmAction = options.onConfirm || null;
+    confirmCancel = options.onCancel || null;
+    els.confirmTitle.textContent = options.title || '确认操作';
+    els.confirmMessage.textContent = options.message || '';
+    els.confirmOk.textContent = options.confirmLabel || '确认';
+    els.confirmCancel.textContent = options.cancelLabel || '取消';
+    els.confirmOk.className = 'btn ' + (options.confirmClass || 'btn-danger');
+    els.confirmCancel.className = 'btn ' + (options.cancelClass || 'btn-secondary');
+    showModal(els.confirmModal);
+  }
+
+  function cancelConfirm() {
+    var callback = confirmCancel;
+    confirmAction = null;
+    confirmCancel = null;
+    if (callback) callback();
+    else closeModal();
+  }
+
+  function acceptConfirm() {
+    var callback = confirmAction;
+    confirmAction = null;
+    confirmCancel = null;
+    closeModal();
+    if (callback) callback();
+  }
+
+  function handleDocumentClick(event) {
+    var cancelEl = closestAttr(event.target, 'data-confirm-cancel');
+    if (cancelEl) {
+      if (activeModal === els.confirmModal) {
+        if (event.preventDefault) event.preventDefault();
+        cancelConfirm();
+      }
+      return;
+    }
+    var closeEl = closestAttr(event.target, 'data-close');
+    if (closeEl) {
+      if (event.preventDefault) event.preventDefault();
+      closeModal();
+    }
+  }
+
+  function handleDocumentKeydown(event) {
+    var key = event.key || '';
+    var isEsc = key === 'Escape' || key === 'Esc' || event.keyCode === 27;
+    if (isEsc && activeModal) {
+      if (event.preventDefault) event.preventDefault();
+      if (activeModal === els.confirmModal) cancelConfirm();
+      else closeModal();
+      return;
+    }
+    if ((key === 'Tab' || event.keyCode === 9) && activeModal) {
+      var focusables = getFocusable(activeModal);
+      if (!focusables.length) {
+        if (event.preventDefault) event.preventDefault();
+        return;
+      }
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      var current = document.activeElement;
+      var container = activeModal.querySelector('.modal-card');
+      if (event.shiftKey) {
+        if (current === first || current === container || !activeModal.contains(current)) {
+          if (event.preventDefault) event.preventDefault();
+          focusNoScroll(last);
+        }
+      } else if (current === last || !activeModal.contains(current)) {
+        if (event.preventDefault) event.preventDefault();
+        focusNoScroll(first);
+      }
+    }
+  }
+
+  function setInlineError(el, message) {
+    if (!el) return;
+    if (message) {
+      el.textContent = message;
+      el.hidden = false;
+    } else {
+      el.textContent = '';
+      el.hidden = true;
+    }
+  }
+
+  function applyEnvironment() {
+    if (isWeChat) {
+      els.footerPrivacy.textContent = '所有留言只保存在当前微信浏览器里 · 不上传、不联网';
+      els.footerBackup.textContent = '清理微信缓存或更换设备会导致留言丢失，记得偶尔导出备份。';
+    }
+    syncBackupButtons();
+  }
+
+  function syncBackupButtons() {
+    if (!els.downloadBackupBtn || !els.copyBackupBtn) return;
+    if (isWeChat) {
+      els.downloadBackupBtn.className = 'btn btn-secondary';
+      els.copyBackupBtn.className = 'btn btn-primary';
+    } else {
+      els.downloadBackupBtn.className = 'btn btn-primary';
+      els.copyBackupBtn.className = 'btn btn-secondary';
+    }
+  }
+
+  function maybeShowWeChatTip() {
+    if (!isWeChat) return;
+    var dismissed = false;
+    try {
+      dismissed = window.localStorage.getItem(TIP_KEY) === '1';
+    } catch (e) {}
+    if (!dismissed) els.wxTip.hidden = false;
+  }
+
+  function dismissWeChatTip() {
+    els.wxTip.hidden = true;
+    try {
+      window.localStorage.setItem(TIP_KEY, '1');
+    } catch (e) {}
+  }
+
+  /* ============================================================
+     5. 本地持久化与留言操作
+     ============================================================ */
+
+  function persist() {
+    var payload = JSON.stringify({ app: APP_NAME, version: DATA_VERSION, notes: state.notes });
+    try {
+      window.localStorage.setItem(STORAGE_KEY, payload);
+      storageAvailable = true;
+      state.rawLoadError = null;
+      if (storageNoticeKind === 'save-error' || storageNoticeKind === 'load-error' || storageNoticeKind === 'unavailable') {
+        hideStorageNotice();
+      }
+      return true;
+    } catch (e) {
+      storageAvailable = false;
+      showStorageNotice(
+        'save-error',
+        '本地保存失败：可能是浏览器存储空间不足，或正处于无痕模式。请尽快导出备份；在问题解决前，刷新页面可能会丢失刚才的改动。',
+        '导出备份',
+        function () { openBackupModal('normal'); }
+      );
+      return false;
+    }
+  }
+
+  function feedbackAfterAction(ok, successMessage, failureMessage, relaxed) {
+    var message = ok ? successMessage : failureMessage;
+    if (relaxed) message += '（已切换筛选以显示这条留言）';
+    showToast(message);
+  }
+
+  function handleNewInput() {
+    els.newCount.textContent = els.newContent.value.length + ' / ' + MAX_LEN;
+    setInlineError(els.noteError, '');
+  }
+
+  function handleCreateNote(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    var content = normalizeText(els.newContent.value);
+    if (!content) {
+      setInlineError(els.noteError, '先写点什么，再贴到墙上。');
+      focusAndReveal(els.newContent);
+      return;
+    }
+    if (content.length > MAX_LEN) {
+      setInlineError(els.noteError, '留言最多 ' + MAX_LEN + ' 字，请精简一下。');
+      focusAndReveal(els.newContent);
+      return;
+    }
+
+    var checked = els.noteForm.querySelector('input[name="noteType"]:checked');
+    var type = checked && TYPES.indexOf(checked.value) !== -1 ? checked.value : '困惑';
+    var note = {
+      id: uid('n'),
+      type: type,
+      content: content,
+      createdAt: Date.now(),
+      status: 'pending',
+      answers: []
+    };
+
+    state.notes.push(note);
+    var relaxed = ensureNoteVisible(note);
+    var ok = persist();
+
+    els.newContent.value = '';
+    els.newCount.textContent = '0 / ' + MAX_LEN;
+    setInlineError(els.noteError, '');
+    render();
+    feedbackAfterAction(ok, '已经贴到墙上了', '已经贴上，但本地保存失败，请导出备份', relaxed);
+  }
+
+  function toggleDetail(noteId) {
+    if (state.expandedId === noteId) {
+      state.expandedId = null;
+      render();
+      var closedCard = els.notesArea.querySelector('[data-note-id="' + noteId + '"]');
+      if (closedCard) focusNoScroll(closedCard.querySelector('.detail-toggle'));
+    } else {
+      state.expandedId = noteId;
+      render();
+      focusAndReveal(byId('answer-input-' + noteId));
+    }
+  }
+
+  function toggleStatus(note) {
+    note.status = note.status === 'answered' ? 'pending' : 'answered';
+    var relaxed = ensureNoteVisible(note);
+    var ok = persist();
+    render();
+    var card = els.notesArea.querySelector('[data-note-id="' + note.id + '"]');
+    if (card) focusNoScroll(card.querySelector('.status-toggle'));
+    var text = note.status === 'answered' ? '已标记为已回答' : '已改回待解答';
+    feedbackAfterAction(ok, text, text + '，但本地保存失败，请导出备份', relaxed);
+  }
+
+  function openEditModal(noteId) {
+    var note = findNote(noteId);
+    if (!note) return;
+    els.editId.value = note.id;
+    els.editContent.value = note.content;
+    var radios = els.editForm.querySelectorAll('input[name="editType"]');
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].checked = radios[i].value === note.type;
+    }
+    els.editCount.textContent = note.content.length + ' / ' + MAX_LEN;
+    setInlineError(els.editError, '');
+    showModal(els.editModal);
+  }
+
+  function handleEditSubmit(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    var note = findNote(els.editId.value);
+    if (!note) {
+      closeModal();
+      return;
+    }
+    var content = normalizeText(els.editContent.value);
+    if (!content) {
+      setInlineError(els.editError, '留言不能为空。');
+      focusNoScroll(els.editContent);
+      return;
+    }
+    if (content.length > MAX_LEN) {
+      setInlineError(els.editError, '留言最多 ' + MAX_LEN + ' 字，请精简一下。');
+      focusNoScroll(els.editContent);
+      return;
+    }
+    var checked = els.editForm.querySelector('input[name="editType"]:checked');
+    var type = checked && TYPES.indexOf(checked.value) !== -1 ? checked.value : note.type;
+
+    note.content = content;
+    note.type = type;
+    var relaxed = ensureNoteVisible(note);
+    var ok = persist();
+    closeModal();
+    render();
+    var card = els.notesArea.querySelector('[data-note-id="' + note.id + '"]');
+    if (card) focusNoScroll(card.querySelector('.detail-toggle'));
+    feedbackAfterAction(ok, '留言已修改', '修改只在当前页面生效，本地保存失败，请导出备份', relaxed);
+  }
+
+  function confirmDeleteNote(note) {
+    var answerCount = note.answers.length;
+    var message = answerCount > 0
+      ? '这条留言和它的 ' + answerCount + ' 封回信会一起消失，且无法恢复。'
+      : '这条留言会从墙上消失，且无法恢复。';
+    showConfirm({
+      title: '删除这条留言？',
+      message: message,
+      confirmLabel: '确认删除',
+      cancelLabel: '再想想',
+      onConfirm: function () {
+        var index = state.notes.indexOf(note);
+        if (index === -1) return;
+        state.notes.splice(index, 1);
+        delete state.drafts[note.id];
+        if (state.expandedId === note.id) state.expandedId = null;
+        var ok = persist();
+        render();
+        showToast(ok ? '留言已删除' : '留言已删除，但本地保存失败，请导出备份');
+      }
+    });
+  }
+
+  function confirmDeleteAnswer(note, answerId) {
+    var index = findAnswerIndex(note, answerId);
+    if (index === -1) return;
+    var isLast = note.answers.length === 1;
+    var willFlip = isLast && note.status === 'answered';
+    var message = '这封回信会消失，且无法恢复。' + (willFlip ? ' 它是留下的最后一封回信，删除后留言会回到「待解答」。' : '');
+    showConfirm({
+      title: '删除这封回信？',
+      message: message,
+      confirmLabel: '确认删除',
+      cancelLabel: '再想想',
+      onConfirm: function () {
+        var currentIndex = findAnswerIndex(note, answerId);
+        if (currentIndex === -1) return;
+        note.answers.splice(currentIndex, 1);
+        if (willFlip) note.status = 'pending';
+        var relaxed = ensureNoteVisible(note);
+        var ok = persist();
+        render();
+        var card = els.notesArea.querySelector('[data-note-id="' + note.id + '"]');
+        if (card) focusNoScroll(card.querySelector('.detail-toggle'));
+        var success = willFlip ? '回信已删除，留言回到待解答' : '回信已删除';
+        feedbackAfterAction(ok, success, success + '，但本地保存失败，请导出备份', relaxed);
+      }
+    });
+  }
+
+  function handleWallClick(event) {
+    var actionEl = closestAttr(event.target, 'data-action');
+    if (!actionEl) return;
+    var action = actionEl.getAttribute('data-action');
+
+    if (action === 'focus-composer') {
+      if (event.preventDefault) event.preventDefault();
+      focusAndReveal(els.newContent);
+      return;
+    }
+    if (action === 'clear-filters') {
+      if (event.preventDefault) event.preventDefault();
+      clearFilters(true);
+      return;
+    }
+
+    var card = closestAttr(actionEl, 'data-note-id');
+    if (!card) return;
+    var note = findNote(card.getAttribute('data-note-id'));
+    if (!note) return;
+
+    if (action === 'toggle-detail') {
+      if (event.preventDefault) event.preventDefault();
+      toggleDetail(note.id);
+    } else if (action === 'toggle-status') {
+      if (event.preventDefault) event.preventDefault();
+      toggleStatus(note);
+    } else if (action === 'edit-note') {
+      if (event.preventDefault) event.preventDefault();
+      openEditModal(note.id);
+    } else if (action === 'delete-note') {
+      if (event.preventDefault) event.preventDefault();
+      confirmDeleteNote(note);
+    } else if (action === 'delete-answer') {
+      if (event.preventDefault) event.preventDefault();
+      confirmDeleteAnswer(note, actionEl.getAttribute('data-answer-id'));
+    }
+  }
+
+  function handleWallSubmit(event) {
+    var form = event.target;
+    if (!form || !form.getAttribute || form.getAttribute('data-answer-form') === null) return;
+    if (event.preventDefault) event.preventDefault();
+    handleAnswerSubmit(form);
+  }
+
+  function handleAnswerInput(event) {
+    var target = event.target;
+    if (!target || !target.getAttribute || target.getAttribute('data-answer-input') === null) return;
+    var card = closestAttr(target, 'data-note-id');
+    if (!card) return;
+    state.drafts[card.getAttribute('data-note-id')] = target.value;
+    var form = target.form || null;
+    var errorEl = form ? form.querySelector('[data-answer-error]') : card.querySelector('[data-answer-error]');
+    if (errorEl) setInlineError(errorEl, '');
+  }
+
+  function handleAnswerSubmit(form) {
+    var card = closestAttr(form, 'data-note-id');
+    if (!card) return;
+    var noteId = card.getAttribute('data-note-id');
+    var note = findNote(noteId);
+    if (!note) return;
+    var textarea = form.querySelector('[data-answer-input]');
+    var errorEl = form.querySelector('[data-answer-error]');
+    var content = normalizeText(textarea.value);
+
+    if (!content) {
+      setInlineError(errorEl, '回信还没写呢。');
+      focusAndReveal(textarea);
+      return;
+    }
+    if (content.length > MAX_LEN) {
+      setInlineError(errorEl, '回信最多 ' + MAX_LEN + ' 字，请精简一下。');
+      focusAndReveal(textarea);
+      return;
+    }
+
+    note.answers.push({ id: uid('a'), content: content, createdAt: Date.now() });
+    note.status = 'answered';
+    delete state.drafts[noteId];
+    var relaxed = ensureNoteVisible(note);
+    var ok = persist();
+    render();
+    var newInput = byId('answer-input-' + noteId);
+    if (newInput) focusAndReveal(newInput);
+    feedbackAfterAction(ok, '回信已贴上', '回信已贴上，但本地保存失败，请导出备份', relaxed);
+  }
+
+  function handleFilterClick(event) {
+    var typeBtn = closestAttr(event.target, 'data-filter-type');
+    if (typeBtn) {
+      var newType = typeBtn.getAttribute('data-filter-type');
+      if (state.filterType !== newType) {
+        state.filterType = newType;
+        state.expandedId = null;
+        render();
+      }
+      var activeType = els.typeFilters.querySelector('[data-filter-type="' + newType + '"]');
+      if (activeType) focusNoScroll(activeType);
+      return;
+    }
+
+    var statusBtn = closestAttr(event.target, 'data-filter-status');
+    if (statusBtn) {
+      var newStatus = statusBtn.getAttribute('data-filter-status');
+      if (state.filterStatus !== newStatus) {
+        state.filterStatus = newStatus;
+        state.expandedId = null;
+        render();
+      }
+      var activeStatus = els.statusFilters.querySelector('[data-filter-status="' + newStatus + '"]');
+      if (activeStatus) focusNoScroll(activeStatus);
+    }
+  }
+
+  function clearFilters(focusFirst) {
+    state.filterType = 'all';
+    state.filterStatus = 'all';
+    state.expandedId = null;
+    render();
+    if (focusFirst) {
+      var chip = els.typeFilters.querySelector('[data-filter-type="all"]');
+      if (chip) focusNoScroll(chip);
+    }
+  }
+
+  /* ============================================================
+     6. 备份、恢复与导入
+     ============================================================ */
+
+  function openBackupModal(mode) {
+    var rawMode = !!state.rawLoadError;
+    backupMode = rawMode ? 'raw' : 'normal';
+
+    if (rawMode) {
+      backupTextValue = state.rawLoadError;
+      els.backupKicker.textContent = '原始数据';
+      els.backupTitle.textContent = '先保存这份原始数据';
+      els.backupMessage.textContent = '本地旧数据无法读取，可能是格式损坏。你可以先下载或复制下面这段原始内容，再决定是否重新开始。';
+      els.backupHint.textContent = '继续写入新留言会覆盖这份旧数据；保存好之后，再从「导入恢复」带回一份可用的备份。';
+      els.downloadBackupBtn.textContent = isWeChat ? '尝试下载原始数据' : '下载原始数据';
+      els.copyBackupBtn.textContent = '复制原始内容';
+    } else {
+      backupTextValue = JSON.stringify(buildBackupPayload(), null, 2);
+      els.backupKicker.textContent = '备份';
+      els.backupTitle.textContent = '把整面墙收好';
+      els.backupMessage.textContent = '备份里包含全部留言和回信。文件只会保存到你选择的位置，不会上传到任何地方。';
+      var hint = isWeChat
+        ? '微信内可能无法直接下载文件。最稳妥的方式是点「复制备份内容」，粘贴到微信收藏、文件传输助手或备忘录里保存。'
+        : '下载后请把 JSON 文件放到安全的位置。以后在「导入恢复」里选择这份文件，或粘贴备份文本，就能恢复。';
+      if (state.notes.length === 0) hint += ' 当前墙上还没有留言，这会是一份空备份。';
+      els.backupHint.textContent = hint;
+      els.downloadBackupBtn.textContent = isWeChat ? '尝试下载文件' : '下载 JSON 文件';
+      els.copyBackupBtn.textContent = '复制备份内容';
+    }
+
+    syncBackupButtons();
+    els.backupText.value = backupTextValue;
+    els.backupText.scrollTop = 0;
+    els.backupText.scrollLeft = 0;
+    showModal(els.backupModal);
+  }
+
+  function downloadBackup() {
+    var isRaw = backupMode === 'raw';
+    var filename = (isRaw ? '回声墙-原始数据-' : '回声墙-备份-') + fileStamp() + (isRaw ? '.txt' : '.json');
+    var copyLabel = isRaw ? '复制原始内容' : '复制备份内容';
+    try {
+      var blob = new Blob([backupTextValue], {
+        type: isRaw ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8'
+      });
+      if (window.navigator && typeof window.navigator.msSaveBlob === 'function') {
+        window.navigator.msSaveBlob(blob, filename);
+      } else {
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        if (link.click) link.click();
+        window.setTimeout(function () {
+          if (link.parentNode) link.parentNode.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 2000);
+      }
+      showToast(isWeChat
+        ? '已尝试下载。如果没有反应，请改用「' + copyLabel + '」'
+        : '已开始下载。若浏览器没有反应，请改用「' + copyLabel + '」');
+    } catch (e) {
+      showToast('下载失败，请改用「' + copyLabel + '」');
+    }
+  }
+
+  function copyText(text, done, sourceEl) {
+    function fallback() {
+      if (sourceEl) {
+        var selected = false;
+        try {
+          sourceEl.focus();
+          sourceEl.select();
+          if (sourceEl.setSelectionRange) sourceEl.setSelectionRange(0, sourceEl.value.length);
+          selected = document.execCommand('copy');
+        } catch (e) {
+          selected = false;
+        }
+        if (selected) {
+          done(true);
+          return;
+        }
+      }
+
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      area.style.left = '-9999px';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      var ok = false;
+      try {
+        area.focus();
+        area.select();
+        if (area.setSelectionRange) area.setSelectionRange(0, area.value.length);
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      if (area.parentNode) area.parentNode.removeChild(area);
+      done(!!ok);
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function () {
+        done(true);
+      }, function () {
+        fallback();
+      });
+    } else {
+      fallback();
+    }
+  }
+
+  function copyBackup() {
+    if (!backupTextValue) {
+      showToast('没有可复制的内容');
+      return;
+    }
+    copyText(backupTextValue, function (ok) {
+      if (ok) {
+        showToast(backupMode === 'raw' ? '原始内容已复制' : '备份内容已复制');
+        focusNoScroll(els.copyBackupBtn);
+      } else {
+        var textarea = els.backupText;
+        focusNoScroll(textarea);
+        try {
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+        } catch (e) {}
+        showToast(isWeChat ? '复制失败，请长按文本框全选复制' : '复制失败，请手动选中文本框中的内容复制');
+      }
+    }, els.backupText);
+  }
+
+  function openImportModal() {
+    setInlineError(els.importError, '');
+    els.importHint.textContent = isWeChat
+      ? '微信里如果选不了文件，可以直接粘贴备份文本。导入会覆盖当前墙上的全部留言，且无法撤销，建议先导出当前备份。'
+      : '导入会覆盖当前墙上的全部留言，且无法撤销。建议先导出一份当前备份。';
+    showModal(els.importModal);
+  }
+
+  function handleImportFileChange() {
+    var files = els.importFile.files;
+    var file = files && files[0];
+    if (!file) return;
+    setInlineError(els.importError, '');
+
+    if (file.size > 5 * 1024 * 1024) {
+      setInlineError(els.importError, '备份文件太大，无法读取（超过 5 MB）。');
+      els.importFile.value = '';
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      els.importText.value = typeof reader.result === 'string' ? reader.result : '';
+      els.importFileName.textContent = '已读取文件：' + file.name;
+      els.importFileName.hidden = false;
+      setInlineError(els.importError, '');
+      showToast('文件已读取，点「导入备份」继续');
+    };
+    reader.onerror = function () {
+      els.importFileName.hidden = true;
+      setInlineError(els.importError, '文件读取失败，请重试，或改用粘贴备份文本的方式。');
+    };
+    try {
+      reader.readAsText(file, 'utf-8');
+    } catch (e) {
+      setInlineError(els.importError, '文件读取失败，请重试，或改用粘贴备份文本的方式。');
+    }
+  }
+
+  function handleImportSubmit() {
+    setInlineError(els.importError, '');
+    var notes;
+    try {
+      notes = parseBackupText(els.importText.value);
+    } catch (e) {
+      setInlineError(els.importError, e && e.message ? e.message : '导入失败，请检查备份内容。');
+      focusNoScroll(els.importText);
+      return;
+    }
+
+    pendingImport = notes;
+    var currentCount = state.notes.length;
+    var answerCount = totalAnswers(notes);
+    var title = currentCount > 0 ? '覆盖当前全部留言？' : '导入这份备份？';
+    var message = '这份备份包含 ' + notes.length + ' 条留言、' + answerCount + ' 封回信。';
+    if (currentCount > 0) {
+      message += '导入后会覆盖当前墙上的 ' + currentCount + ' 条留言，且无法撤销。';
+    } else {
+      message += '导入后将成为这面墙的全部内容。';
+    }
+    if (notes.length === 0) {
+      message += ' 备份里没有留言，导入后墙上会变得空空如也。';
+    }
+
+    showConfirm({
+      title: title,
+      message: message,
+      confirmLabel: currentCount > 0 ? '覆盖并导入' : '导入备份',
+      cancelLabel: '取消',
+      onConfirm: applyPendingImport,
+      onCancel: function () { showModal(els.importModal); }
+    });
+  }
+
+  function applyPendingImport() {
+    if (!pendingImport) return;
+    var notes = pendingImport;
+    pendingImport = null;
+
+    var oldNotes = state.notes;
+    var oldFilterType = state.filterType;
+    var oldFilterStatus = state.filterStatus;
+    var oldExpanded = state.expandedId;
+    var oldDrafts = state.drafts;
+
+    state.notes = notes;
+    state.filterType = 'all';
+    state.filterStatus = 'all';
+    state.expandedId = null;
+    state.drafts = {};
+
+    var ok = persist();
+    if (!ok) {
+      state.notes = oldNotes;
+      state.filterType = oldFilterType;
+      state.filterStatus = oldFilterStatus;
+      state.expandedId = oldExpanded;
+      state.drafts = oldDrafts;
+      render();
+      showToast('导入失败：本地存储空间不足，原有留言没有改动');
+      return;
+    }
+
+    state.rawLoadError = null;
+    hideStorageNotice('partial');
+    els.importText.value = '';
+    els.importFile.value = '';
+    els.importFileName.textContent = '';
+    els.importFileName.hidden = true;
+    setInlineError(els.importError, '');
+    render();
+    showToast(notes.length > 0 ? '备份已导入，恢复了 ' + notes.length + ' 条留言' : '备份已导入，墙上现在是空的');
+  }
+
+  /* ============================================================
+     7. 元素缓存、事件绑定与启动
+     ============================================================ */
+
+  function cacheEls() {
+    els.brandBtn = byId('brandBtn');
+    els.exportBtn = byId('exportBtn');
+    els.importBtn = byId('importBtn');
+    els.storageNotice = byId('storageNotice');
+    els.storageNoticeText = byId('storageNoticeText');
+    els.storageNoticeAction = byId('storageNoticeAction');
+    els.wxTip = byId('wxTip');
+    els.wxTipDismiss = byId('wxTipDismiss');
+    els.statTotal = byId('statTotal');
+    els.statPending = byId('statPending');
+    els.statAnswered = byId('statAnswered');
+    els.noteForm = byId('noteForm');
+    els.newContent = byId('newContent');
+    els.newCount = byId('newCount');
+    els.noteError = byId('noteError');
+    els.filterPanel = byId('filterPanel');
+    els.typeFilters = byId('typeFilters');
+    els.statusFilters = byId('statusFilters');
+    els.resultSummary = byId('resultSummary');
+    els.resetFilters = byId('resetFilters');
+    els.notesArea = byId('notesArea');
+    els.footerPrivacy = byId('footerPrivacy');
+    els.footerBackup = byId('footerBackup');
+    els.editModal = byId('editModal');
+    els.editForm = byId('editForm');
+    els.editId = byId('editId');
+    els.editContent = byId('editContent');
+    els.editCount = byId('editCount');
+    els.editError = byId('editError');
+    els.confirmModal = byId('confirmModal');
+    els.confirmTitle = byId('confirmTitle');
+    els.confirmMessage = byId('confirmMessage');
+    els.confirmCancel = byId('confirmCancel');
+    els.confirmOk = byId('confirmOk');
+    els.backupModal = byId('backupModal');
+    els.backupKicker = byId('backupKicker');
+    els.backupTitle = byId('backupTitle');
+    els.backupMessage = byId('backupMessage');
+    els.backupText = byId('backupText');
+    els.backupHint = byId('backupHint');
+    els.downloadBackupBtn = byId('downloadBackupBtn');
+    els.copyBackupBtn = byId('copyBackupBtn');
+    els.importModal = byId('importModal');
+    els.importFile = byId('importFile');
+    els.importText = byId('importText');
+    els.importError = byId('importError');
+    els.importFileName = byId('importFileName');
+    els.importSubmitBtn = byId('importSubmitBtn');
+    els.importHint = byId('importHint');
+    els.toast = byId('toast');
+  }
+
+  function bindEvents() {
+    els.brandBtn.addEventListener('click', function () {
+      window.scrollTo(0, 0);
+    });
+    els.exportBtn.addEventListener('click', function () {
+      openBackupModal('normal');
+    });
+    els.importBtn.addEventListener('click', function () {
+      openImportModal();
+    });
+
+    els.storageNoticeAction.addEventListener('click', function () {
+      if (typeof storageNoticeAction === 'function') storageNoticeAction();
+    });
+    els.wxTipDismiss.addEventListener('click', dismissWeChatTip);
+
+    els.noteForm.addEventListener('submit', handleCreateNote);
+    els.newContent.addEventListener('input', handleNewInput);
+
+    els.typeFilters.addEventListener('click', handleFilterClick);
+    els.statusFilters.addEventListener('click', handleFilterClick);
+    els.resetFilters.addEventListener('click', function () {
+      clearFilters(true);
+    });
+
+    els.notesArea.addEventListener('click', handleWallClick);
+    els.notesArea.addEventListener('submit', handleWallSubmit);
+    els.notesArea.addEventListener('input', handleAnswerInput);
+
+    els.editForm.addEventListener('submit', handleEditSubmit);
+    els.editContent.addEventListener('input', function () {
+      els.editCount.textContent = els.editContent.value.length + ' / ' + MAX_LEN;
+      setInlineError(els.editError, '');
+    });
+
+    els.confirmOk.addEventListener('click', acceptConfirm);
+    els.downloadBackupBtn.addEventListener('click', downloadBackup);
+    els.copyBackupBtn.addEventListener('click', copyBackup);
+    els.importSubmitBtn.addEventListener('click', handleImportSubmit);
+    els.importFile.addEventListener('change', handleImportFileChange);
+    els.importText.addEventListener('input', function () {
+      setInlineError(els.importError, '');
+    });
+
+    document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('keydown', handleDocumentKeydown);
+  }
+
+  function init() {
+    cacheEls();
+    applyEnvironment();
+    bindEvents();
+
+    storageAvailable = checkStorage();
+    var loaded = readStoredState();
+    state.notes = loaded.notes || [];
+    state.rawLoadError = null;
+    els.newCount.textContent = '0 / ' + MAX_LEN;
+    render();
+
+    if (loaded.error === 'corrupt') {
+      state.rawLoadError = loaded.raw || '';
+      showStorageNotice(
+        'load-error',
+        '本地旧数据无法读取，可能已经损坏。为避免直接覆盖，请先保存原始数据；继续写留言会覆盖它。',
+        '保存原始数据',
+        function () { openBackupModal('raw'); }
+      );
+    } else if (loaded.error === 'partial') {
+      showStorageNotice(
+        'partial',
+        '有 ' + loaded.skipped + ' 条旧留言无法读取，已暂时跳过，其余留言正常显示。建议先导出备份。',
+        '知道了',
+        function () { hideStorageNotice('partial'); }
+      );
+    } else if (loaded.error === 'unavailable' || !storageAvailable) {
+      showStorageNotice(
+        'unavailable',
+        '当前浏览器无法使用本地存储（可能处于无痕模式），留言在刷新或关闭页面后会丢失。请务必导出备份。',
+        '导出备份',
+        function () { openBackupModal('normal'); }
+      );
+    }
+
+    maybeShowWeChatTip();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
