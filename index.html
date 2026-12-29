@@ -325,9 +325,76 @@ a { color: inherit; }
 }
 .write-foot .btn { margin-left: auto; }
 .write-form > .form-error { margin: 12px 0 0; }
+.review-control { margin-top: 12px; }
+.review-toggle { min-height: 32px; color: var(--muted); font-size: 11.5px; }
+.review-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+.review-label { color: var(--muted); font-size: 11px; line-height: 1.6; letter-spacing: .08em; }
+.review-hint { color: var(--muted); font-size: 11px; line-height: 1.7; }
+.review-field { margin-top: 12px; }
+.review-field .field-label { margin-bottom: 2px; }
+.review-field .review-row { margin-top: 2px; }
+.date-input {
+  min-width: 142px;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 7px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule-strong);
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.4;
+  transition: border-color .18s ease;
+}
+.date-input:focus { border-bottom-color: var(--accent); }
 
-/* ---------- 6. 筛选 ---------- */
+/* ---------- 6. 视图、搜索与筛选 ---------- */
 .filter-panel { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.view-tabs { display: flex; flex-direction: column; margin: 0 0 18px; }
+.view-tab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+  transition: color .18s ease;
+}
+.view-tab:hover { color: var(--ink); }
+.view-tab.is-active { color: var(--ink); font-weight: 600; }
+.view-tab.is-active .view-label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.view-count { color: var(--muted); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.search-input {
+  display: block;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 10px 0 9px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-strong);
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-input::placeholder { color: #827663; opacity: 1; }
+.search-input:focus { border-bottom-color: var(--accent); }
 .filter-group { margin: 0; }
 .filter-group + .filter-group { margin-top: 14px; }
 .filter-label {
@@ -394,28 +461,22 @@ a { color: inherit; }
   line-height: 1.6;
   letter-spacing: .12em;
 }
-.status-toggle {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
+.entry-reply-state {
   color: var(--muted);
-  font-family: var(--sans);
   font-size: 11.5px;
-  line-height: 1.7;
+  line-height: 1.6;
   letter-spacing: .02em;
-  text-align: left;
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 3px;
-  transition: color .18s ease, text-decoration-color .18s ease;
 }
-.status-toggle:hover { color: var(--ink); text-decoration-color: currentColor; }
-.status-toggle.status-answered { color: var(--ink-soft); }
-.status-swap { color: var(--muted); font-size: 11px; line-height: 1; }
+.entry-reply-state.has-reply { color: var(--ink-soft); }
+.entry-review,
+.entry-archived {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.7;
+  letter-spacing: .03em;
+  font-variant-numeric: tabular-nums;
+}
+.entry-review.is-due { color: var(--accent); }
 .entry-date {
   color: var(--muted);
   font-size: 10.5px;
@@ -531,6 +592,13 @@ a { color: inherit; }
   font-family: var(--serif);
   font-size: 16px;
   line-height: 1.8;
+}
+.answer-archived-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  line-height: 1.7;
 }
 .answer-form { margin-top: 18px; }
 .answer-form .field-textarea {
@@ -803,6 +871,18 @@ a { color: inherit; }
 .or-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 
+.snapshot-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.snapshot-label {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .12em;
+}
+.snapshot-summary { margin: 0 0 4px; color: var(--ink-soft); font-size: 12px; line-height: 1.75; }
+.snapshot-box .text-btn { color: var(--accent); font-size: 11.5px; }
+
 .toast {
   position: fixed;
   left: var(--gutter);
@@ -831,8 +911,8 @@ a { color: inherit; }
 .btn:focus-visible,
 .text-btn:focus-visible,
 .filter-item:focus-visible,
+.view-tab:focus-visible,
 .detail-toggle:focus-visible,
-.status-toggle:focus-visible,
 .answer-delete:focus-visible,
 .modal-close:focus-visible {
   outline: 2px solid var(--accent);
@@ -855,6 +935,8 @@ a { color: inherit; }
   .wall-section { padding: 44px 0 72px; }
   .rail-note { max-width: 520px; }
   .filter-panel { margin-top: 24px; }
+  .view-tabs { flex-direction: row; flex-wrap: wrap; gap: 0 24px; border-bottom: 1px solid var(--rule); margin-bottom: 16px; }
+  .view-tab { width: auto; min-height: 40px; padding: 8px 0; border-bottom: 0; }
   .entry { grid-template-columns: 84px minmax(0, 1fr); }
 }
 
@@ -898,12 +980,16 @@ a { color: inherit; }
   .write-foot .btn { min-height: 40px; padding: 0 16px; }
 
   .filter-panel { margin-top: 20px; padding-top: 14px; }
+  .search-input { margin-bottom: 16px; font-size: 16px; }
   .filter-options { gap: 2px 14px; }
   .filter-item { min-height: 36px; font-size: 12px; }
   .filter-foot { margin-top: 12px; }
+  .date-input { font-size: 16px; }
 
   .entry-type { font-size: 12px; }
+  .entry-reply-state { font-size: 12px; }
   .entry-date { font-size: 11px; }
+  .entry-review, .entry-archived { font-size: 11px; }
   .entry-content { font-size: 18.5px; line-height: 1.82; }
   .entry-detail { margin-top: 18px; padding-top: 16px; }
   .answer-heading { font-size: 10.5px; }
@@ -915,8 +1001,8 @@ a { color: inherit; }
   .note-admin { gap: 2px 18px; margin-top: 14px; }
   .note-admin .text-btn { min-height: 38px; }
   .detail-toggle { min-height: 38px; font-size: 12px; }
-  .status-toggle { min-height: 36px; font-size: 12px; }
   .answer-delete { min-height: 36px; padding: 6px 0; }
+  .review-toggle { min-height: 36px; font-size: 11.5px; }
   .storage-notice .text-btn, .wx-tip .text-btn { min-height: 36px; }
 
   .empty-state { padding-top: 22px; }
@@ -995,7 +1081,7 @@ a { color: inherit; }
     <h1 class="hero-title" id="heroTitle">把此刻，<br><span class="hero-accent">留给未来。</span></h1>
     <div class="hero-aside">
       <p class="hero-lead">有些问题现在没有答案，不代表以后也没有。先写下来，等时间给你回信。</p>
-      <p class="hero-count">墙上现有 <strong id="statTotal">0</strong> 条留言。<br><strong id="statPending">0</strong> 条还在等答案，<strong id="statAnswered">0</strong> 条已经收到回信。</p>
+      <p class="hero-count">在墙上 <strong id="statTotal">0</strong> 条留言。<br><strong id="statPending">0</strong> 条还没有回信，<strong id="statAnswered">0</strong> 条已经有回信。</p>
     </div>
   </section>
 
@@ -1031,6 +1117,15 @@ a { color: inherit; }
         <label class="sr-only" for="newContent">留言内容</label>
         <textarea id="newContent" name="content" rows="4" maxlength="2000" required placeholder="此刻的困惑、愿望，或是一个想问未来的问题……"></textarea>
       </div>
+      <div class="review-control">
+        <button type="button" class="text-btn review-toggle" id="reviewToggle" aria-expanded="false" aria-controls="reviewRow">设置回看日</button>
+        <div class="review-row" id="reviewRow" hidden>
+          <label class="review-label" for="newReviewAt">回看日</label>
+          <input type="date" id="newReviewAt" class="date-input">
+          <button type="button" class="text-btn" id="clearNewReviewDate">清除</button>
+          <span class="review-hint">到期后出现在「今天回看」，不会推送。</span>
+        </div>
+      </div>
       <p class="form-error" id="noteError" role="alert" hidden></p>
       <div class="write-foot">
         <span class="privacy-hint">只保存在本机</span>
@@ -1044,16 +1139,19 @@ a { color: inherit; }
   <section class="wall-section" aria-labelledby="wallTitle">
     <div class="section-rail wall-rail">
       <h2 id="wallTitle">墙上的留言</h2>
-      <p class="rail-note">按写下时间倒序排列。等有了答案，再回来给它写一封回信。</p>
+      <p class="rail-note" id="wallViewNote">按写下时间倒序。</p>
 
       <div class="filter-panel" id="filterPanel" hidden>
+        <div class="view-tabs" id="viewTabs" role="group" aria-label="切换留言视图"></div>
+        <label class="sr-only" for="searchInput">搜索留言或回信</label>
+        <input type="search" id="searchInput" class="search-input" placeholder="搜索留言或回信" autocomplete="off">
         <div class="filter-group">
           <p class="filter-label">类型</p>
           <div class="filter-options" id="typeFilters" role="group" aria-label="按类型筛选"></div>
         </div>
         <div class="filter-group">
-          <p class="filter-label">状态</p>
-          <div class="filter-options" id="statusFilters" role="group" aria-label="按状态筛选"></div>
+          <p class="filter-label">回信</p>
+          <div class="filter-options" id="replyFilters" role="group" aria-label="按回信筛选"></div>
         </div>
         <div class="filter-foot">
           <p id="resultSummary" aria-live="polite">共 0 条留言</p>
@@ -1113,6 +1211,14 @@ a { color: inherit; }
         <span class="char-count" id="editCount">0 / 2000</span>
         <p class="form-error" id="editError" role="alert" hidden></p>
       </div>
+      <div class="review-field" id="editReviewField">
+        <label class="field-label" for="editReviewAt">回看日（可选）</label>
+        <div class="review-row">
+          <input type="date" id="editReviewAt" class="date-input">
+          <button type="button" class="text-btn" id="clearEditReviewDate">清除回看日</button>
+          <span class="review-hint">到期后出现在「今天回看」，不会推送。</span>
+        </div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" data-close>取消</button>
         <button type="submit" class="btn btn-primary">保存修改</button>
@@ -1170,7 +1276,12 @@ a { color: inherit; }
     <label class="field-label" for="importText">备份文本</label>
     <textarea class="field-textarea import-text" id="importText" rows="5" placeholder="把之前复制的备份内容粘贴到这里……" spellcheck="false"></textarea>
     <p class="form-error" id="importError" role="alert" hidden></p>
-    <p class="modal-hint" id="importHint">导入会覆盖当前墙上的全部留言，且无法撤销。建议先导出一份当前备份。</p>
+    <p class="modal-hint" id="importHint">导入会覆盖当前全部留言；覆盖前会自动保留一份上一版。仍建议先导出当前备份。</p>
+    <div class="snapshot-box" id="snapshotBox" hidden>
+      <p class="snapshot-label">上一版</p>
+      <p class="snapshot-summary" id="snapshotSummary"></p>
+      <button type="button" class="text-btn" id="restoreSnapshotBtn">恢复这一版</button>
+    </div>
     <div class="modal-actions">
       <button type="button" class="btn btn-secondary" data-close>取消</button>
       <button type="button" class="btn btn-primary" id="importSubmitBtn">导入备份</button>
@@ -1189,11 +1300,20 @@ a { color: inherit; }
      ============================================================ */
 
   var APP_NAME = '回声墙';
-  var DATA_VERSION = 1;
+  var DATA_VERSION = 2;
+  /* 保留旧键名，主数据内部已升到 version 2，便于自动迁移 */
   var STORAGE_KEY = 'echoWall.v1';
+  var DRAFT_KEY = 'echoWall.v1.drafts';
   var TIP_KEY = 'echoWall.v1.wxTipDismissed';
   var MAX_LEN = 2000;
   var MAX_IMPORT_NOTES = 5000;
+  var VIEWS = ['active', 'due', 'archived'];
+  var VIEW_LABELS = { active: '在墙上', due: '今天回看', archived: '已归档' };
+  var VIEW_NOTES = {
+    active: '按写下时间倒序。',
+    due: '按回看日由远及近排列。',
+    archived: '按归档时间倒序。'
+  };
 
   var TYPES = ['困惑', '愿望', '提问', '其他'];
   var TYPE_META = {
@@ -1202,15 +1322,17 @@ a { color: inherit; }
     '提问': { className: 't-question' },
     '其他': { className: 't-other' }
   };
-  var STATUS_TEXT = { pending: '待解答', answered: '已回答' };
   var isWeChat = /MicroMessenger/i.test(navigator.userAgent || '');
 
   var state = {
     notes: [],
+    snapshot: null,
+    view: 'active',
+    searchQuery: '',
     filterType: 'all',
-    filterStatus: 'all',
+    filterReply: 'all',
     expandedId: null,
-    drafts: {},
+    answerDrafts: {},
     rawLoadError: null
   };
 
@@ -1252,6 +1374,32 @@ a { color: inherit; }
 
   function formatTime(timestamp) {
     return formatDate(timestamp) + ' ' + formatClock(timestamp);
+  }
+
+  function localDateString(timestamp) {
+    var d = new Date(timestamp);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function todayString() {
+    return localDateString(Date.now());
+  }
+
+  function isValidDateString(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    var year = parseInt(value.slice(0, 4), 10);
+    var month = parseInt(value.slice(5, 7), 10);
+    var day = parseInt(value.slice(8, 10), 10);
+    var date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  }
+
+  function reviewDisplay(value) {
+    return value ? value.replace(/-/g, '.') : '';
+  }
+
+  function cloneNotes(notes) {
+    return JSON.parse(JSON.stringify(notes));
   }
 
   function isoTime(timestamp) {
@@ -1304,15 +1452,18 @@ a { color: inherit; }
     return TYPE_META[type] || TYPE_META['其他'];
   }
 
-  function statusText(status) {
-    return STATUS_TEXT[status] || '待解答';
-  }
-
   function findNote(noteId) {
     for (var i = 0; i < state.notes.length; i++) {
       if (state.notes[i].id === noteId) return state.notes[i];
     }
     return null;
+  }
+
+  function findNoteIndex(noteId) {
+    for (var i = 0; i < state.notes.length; i++) {
+      if (state.notes[i].id === noteId) return i;
+    }
+    return -1;
   }
 
   function findAnswerIndex(note, answerId) {
@@ -1328,39 +1479,149 @@ a { color: inherit; }
     return total;
   }
 
-  /* 让当前筛选尽量保留刚刚操作的留言，避免它“写完就消失” */
-  function ensureNoteVisible(note) {
-    var relaxed = false;
-    if (state.filterType !== 'all' && state.filterType !== note.type) {
-      state.filterType = 'all';
-      relaxed = true;
+  function countArchived(notes) {
+    var total = 0;
+    for (var i = 0; i < notes.length; i++) {
+      if (isArchived(notes[i])) total++;
     }
-    if (state.filterStatus !== 'all' && state.filterStatus !== note.status) {
-      state.filterStatus = 'all';
-      relaxed = true;
+    return total;
+  }
+
+  function hasReply(note) {
+    return !!(note && note.answers && note.answers.length > 0);
+  }
+
+  function isArchived(note) {
+    return !!(note && note.archivedAt);
+  }
+
+  function isDue(note) {
+    return !isArchived(note) && !!note.reviewAt && note.reviewAt <= todayString();
+  }
+
+  function replyLabel(note) {
+    return hasReply(note) ? '有回信' : '无回信';
+  }
+
+  function normalizeSearchQuery(value) {
+    return typeof value === 'string' ? value.replace(/^\s+|\s+$/g, '').toLowerCase() : '';
+  }
+
+  function noteMatchesSearch(note, query) {
+    if (!query) return true;
+    if (note.content.toLowerCase().indexOf(query) !== -1) return true;
+    for (var i = 0; i < note.answers.length; i++) {
+      if (note.answers[i].content.toLowerCase().indexOf(query) !== -1) return true;
     }
-    return relaxed;
+    return false;
+  }
+
+  function viewContains(note, view) {
+    if (view === 'archived') return isArchived(note);
+    if (isArchived(note)) return false;
+    if (view === 'due') return isDue(note);
+    return true;
+  }
+
+  function getViewNotes(view) {
+    var list = [];
+    for (var i = 0; i < state.notes.length; i++) {
+      if (viewContains(state.notes[i], view)) list.push(state.notes[i]);
+    }
+    if (view === 'due') {
+      list.sort(function (a, b) {
+        if (a.reviewAt < b.reviewAt) return -1;
+        if (a.reviewAt > b.reviewAt) return 1;
+        return a.createdAt - b.createdAt;
+      });
+    } else if (view === 'archived') {
+      list.sort(function (a, b) {
+        return (b.archivedAt - a.archivedAt) || (b.createdAt - a.createdAt);
+      });
+    } else {
+      list.sort(function (a, b) {
+        return b.createdAt - a.createdAt;
+      });
+    }
+    return list;
+  }
+
+  function getViewCounts() {
+    var counts = { active: 0, due: 0, archived: 0 };
+    for (var i = 0; i < state.notes.length; i++) {
+      var note = state.notes[i];
+      if (isArchived(note)) {
+        counts.archived++;
+      } else {
+        counts.active++;
+        if (isDue(note)) counts.due++;
+      }
+    }
+    return counts;
+  }
+
+  function noteMatchesFilters(note) {
+    if (state.filterType !== 'all' && note.type !== state.filterType) return false;
+    if (state.filterReply !== 'all') {
+      var replied = hasReply(note);
+      if (state.filterReply === 'has' && !replied) return false;
+      if (state.filterReply === 'none' && replied) return false;
+    }
+    return true;
+  }
+
+  function getSearchBase() {
+    var query = normalizeSearchQuery(state.searchQuery);
+    var viewNotes = getViewNotes(state.view);
+    if (!query) return viewNotes;
+    var matched = [];
+    for (var i = 0; i < viewNotes.length; i++) {
+      if (noteMatchesSearch(viewNotes[i], query)) matched.push(viewNotes[i]);
+    }
+    return matched;
   }
 
   function getVisibleNotes() {
+    var base = getSearchBase();
     var visible = [];
-    for (var i = 0; i < state.notes.length; i++) {
-      var note = state.notes[i];
-      if (state.filterType !== 'all' && note.type !== state.filterType) continue;
-      if (state.filterStatus !== 'all' && note.status !== state.filterStatus) continue;
-      visible.push(note);
+    for (var i = 0; i < base.length; i++) {
+      if (noteMatchesFilters(base[i])) visible.push(base[i]);
     }
-    visible.sort(function (a, b) {
-      return b.createdAt - a.createdAt;
-    });
     return visible;
+  }
+
+  function hasActiveConditions() {
+    return normalizeSearchQuery(state.searchQuery) !== '' || state.filterType !== 'all' || state.filterReply !== 'all';
+  }
+
+  function noteMatchesCurrentList(note) {
+    if (!viewContains(note, state.view)) return false;
+    if (!noteMatchesSearch(note, normalizeSearchQuery(state.searchQuery))) return false;
+    return noteMatchesFilters(note);
   }
 
   /* ============================================================
      2. 数据校验、读取与备份格式
      ============================================================ */
 
-  function buildNoteFromData(raw, index) {
+  function reserveId(rawId, prefix, used) {
+    var id = null;
+    if (typeof rawId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(rawId) && !used[rawId]) {
+      id = rawId;
+    } else {
+      do {
+        id = uid(prefix);
+      } while (used[id]);
+    }
+    used[id] = true;
+    return id;
+  }
+
+  function createNoteContext(sourceVersion) {
+    return { sourceVersion: sourceVersion, usedNoteIds: {}, usedAnswerIds: {} };
+  }
+
+  function buildNoteFromData(raw, index, context) {
     if (!raw || typeof raw !== 'object') {
       throw new Error('第 ' + (index + 1) + ' 条留言格式不正确。');
     }
@@ -1401,21 +1662,51 @@ a { color: inherit; }
         if (!answerTime) {
           throw new Error('第 ' + (index + 1) + ' 条留言有一封回信的时间无法识别。');
         }
-        answers.push({ id: uid('a'), content: answerContent, createdAt: answerTime });
+        answers.push({
+          id: reserveId(answer.id, 'a', context.usedAnswerIds),
+          content: answerContent,
+          createdAt: answerTime
+        });
       }
       answers.sort(function (a, b) {
         return a.createdAt - b.createdAt;
       });
     }
 
-    var status = raw.status === 'answered' || raw.status === 'pending' ? raw.status : (answers.length ? 'answered' : 'pending');
+    var sourceVersion = context.sourceVersion;
+    var legacy = sourceVersion === 1 || (
+      sourceVersion == null &&
+      raw.status !== undefined &&
+      raw.archivedAt === undefined &&
+      raw.reviewAt === undefined
+    );
+    var reviewAt = null;
+    var archivedAt = null;
+
+    if (legacy) {
+      if (raw.status === 'answered' && answers.length === 0) archivedAt = createdAt;
+    } else {
+      if (raw.archivedAt !== undefined && raw.archivedAt !== null && raw.archivedAt !== '') {
+        archivedAt = parseTime(raw.archivedAt);
+        if (!archivedAt) throw new Error('第 ' + (index + 1) + ' 条留言的归档时间无法识别。');
+      }
+      if (raw.reviewAt !== undefined && raw.reviewAt !== null && raw.reviewAt !== '') {
+        if (!isValidDateString(raw.reviewAt)) {
+          throw new Error('第 ' + (index + 1) + ' 条留言的回看日格式不正确。');
+        }
+        reviewAt = raw.reviewAt;
+      }
+      if (archivedAt) reviewAt = null;
+    }
+
     return {
-      id: uid('n'),
+      id: reserveId(raw.id, 'n', context.usedNoteIds),
       type: raw.type,
       content: content,
       createdAt: createdAt,
-      status: status,
-      answers: answers
+      answers: answers,
+      reviewAt: reviewAt,
+      archivedAt: archivedAt
     };
   }
 
@@ -1444,8 +1735,12 @@ a { color: inherit; }
     if (!list) throw new Error('没有在备份里找到留言列表，请确认这是「回声墙」导出的备份。');
     if (list.length > MAX_IMPORT_NOTES) throw new Error('备份里的留言超过 ' + MAX_IMPORT_NOTES + ' 条，无法导入。');
 
+    var sourceVersion = data && typeof data === 'object' && !Array.isArray(data) && typeof data.version === 'number'
+      ? data.version
+      : null;
+    var context = createNoteContext(sourceVersion);
     var notes = [];
-    for (var i = 0; i < list.length; i++) notes.push(buildNoteFromData(list[i], i));
+    for (var i = 0; i < list.length; i++) notes.push(buildNoteFromData(list[i], i, context));
     return notes;
   }
 
@@ -1465,35 +1760,64 @@ a { color: inherit; }
     try {
       raw = window.localStorage.getItem(STORAGE_KEY);
     } catch (e) {
-      return { notes: [], error: 'unavailable' };
+      return { notes: [], snapshot: null, error: 'unavailable' };
     }
-    if (!raw) return { notes: [] };
+    if (!raw) return { notes: [], snapshot: null };
 
     var data;
     try {
       data = JSON.parse(raw);
     } catch (e) {
-      return { notes: [], error: 'corrupt', raw: raw };
+      return { notes: [], snapshot: null, error: 'corrupt', raw: raw };
     }
 
     if (data && typeof data === 'object' && !Array.isArray(data) && typeof data.version === 'number' && data.version > DATA_VERSION) {
-      return { notes: [], error: 'corrupt', raw: raw };
+      return { notes: [], snapshot: null, error: 'corrupt', raw: raw };
     }
 
     var list = extractNoteList(data);
-    if (!list) return { notes: [], error: 'corrupt', raw: raw };
+    if (!list) return { notes: [], snapshot: null, error: 'corrupt', raw: raw };
 
+    var sourceVersion = data && typeof data === 'object' && !Array.isArray(data) && typeof data.version === 'number'
+      ? data.version
+      : null;
+    var context = createNoteContext(sourceVersion);
     var notes = [];
     var skipped = 0;
     for (var i = 0; i < list.length; i++) {
       try {
-        notes.push(buildNoteFromData(list[i], i));
+        notes.push(buildNoteFromData(list[i], i, context));
       } catch (e) {
         skipped++;
       }
     }
-    if (skipped > 0) return { notes: notes, error: 'partial', skipped: skipped };
-    return { notes: notes };
+
+    var snapshot = null;
+    if (data && typeof data === 'object' && !Array.isArray(data) && data.preImportSnapshot) {
+      var snapshotRaw = data.preImportSnapshot;
+      if (snapshotRaw && typeof snapshotRaw === 'object' && Array.isArray(snapshotRaw.notes)) {
+        var snapshotContext = createNoteContext(2);
+        var snapshotNotes = [];
+        var snapshotValid = true;
+        for (var j = 0; j < snapshotRaw.notes.length; j++) {
+          try {
+            snapshotNotes.push(buildNoteFromData(snapshotRaw.notes[j], j, snapshotContext));
+          } catch (e2) {
+            snapshotValid = false;
+            break;
+          }
+        }
+        if (snapshotValid) {
+          snapshot = {
+            notes: snapshotNotes,
+            createdAt: parseTime(snapshotRaw.createdAt) || Date.now()
+          };
+        }
+      }
+    }
+
+    if (skipped > 0) return { notes: notes, snapshot: snapshot, error: 'partial', skipped: skipped };
+    return { notes: notes, snapshot: snapshot };
   }
 
   function buildBackupPayload() {
@@ -1514,8 +1838,9 @@ a { color: inherit; }
         type: note.type,
         content: note.content,
         createdAt: isoTime(note.createdAt),
-        status: note.status,
-        answers: answers
+        answers: answers,
+        reviewAt: note.reviewAt || null,
+        archivedAt: note.archivedAt ? isoTime(note.archivedAt) : null
       });
     }
     return {
@@ -1526,33 +1851,159 @@ a { color: inherit; }
     };
   }
 
+  function readComposerDraftFromDom() {
+    var checked = els.noteForm.querySelector('input[name="noteType"]:checked');
+    var type = checked && TYPES.indexOf(checked.value) !== -1 ? checked.value : '困惑';
+    var content = els.newContent.value;
+    var reviewAt = els.newReviewAt.value && isValidDateString(els.newReviewAt.value) ? els.newReviewAt.value : null;
+    if (content === '' && reviewAt === null && type === '困惑') return null;
+    return { type: type, content: content, reviewAt: reviewAt };
+  }
+
+  function saveDraftState() {
+    var payload = { version: 2, composer: readComposerDraftFromDom(), answers: {} };
+    var hasAnswers = false;
+    for (var noteId in state.answerDrafts) {
+      if (!Object.prototype.hasOwnProperty.call(state.answerDrafts, noteId)) continue;
+      var value = state.answerDrafts[noteId];
+      if (typeof value === 'string' && value !== '' && findNote(noteId)) {
+        payload.answers[noteId] = value;
+        hasAnswers = true;
+      }
+    }
+    try {
+      if (!payload.composer && !hasAnswers) {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } else {
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+      }
+    } catch (e) {}
+  }
+
+  function readDraftState(notes) {
+    var result = { composer: null, answers: {} };
+    var raw;
+    try {
+      raw = window.localStorage.getItem(DRAFT_KEY);
+    } catch (e) {
+      return result;
+    }
+    if (!raw) return result;
+    var data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      return result;
+    }
+    if (!data || typeof data !== 'object') return result;
+
+    var draft = data.composer;
+    if (draft && typeof draft === 'object') {
+      var type = TYPES.indexOf(draft.type) !== -1 ? draft.type : '困惑';
+      var content = typeof draft.content === 'string' ? draft.content : '';
+      var reviewAt = draft.reviewAt && isValidDateString(draft.reviewAt) ? draft.reviewAt : null;
+      if (content !== '' || reviewAt !== null || type !== '困惑') {
+        result.composer = { type: type, content: content, reviewAt: reviewAt };
+      }
+    }
+
+    var noteIds = {};
+    for (var i = 0; i < notes.length; i++) noteIds[notes[i].id] = true;
+    if (data.answers && typeof data.answers === 'object') {
+      for (var noteId in data.answers) {
+        if (!Object.prototype.hasOwnProperty.call(data.answers, noteId)) continue;
+        if (noteIds[noteId] && typeof data.answers[noteId] === 'string' && data.answers[noteId] !== '') {
+          result.answers[noteId] = data.answers[noteId];
+        }
+      }
+    }
+    return result;
+  }
+
+  function updateComposerReviewLabel() {
+    var value = els.newReviewAt.value;
+    els.reviewToggle.textContent = value && isValidDateString(value)
+      ? '回看日 · ' + reviewDisplay(value)
+      : '设置回看日';
+  }
+
+  function closeReviewRow() {
+    els.reviewRow.hidden = true;
+    els.reviewToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function restoreComposerDraft(draft) {
+    if (!draft) return;
+    var radios = els.noteForm.querySelectorAll('input[name="noteType"]');
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].checked = radios[i].value === draft.type;
+    }
+    els.newContent.value = draft.content;
+    els.newReviewAt.value = draft.reviewAt || '';
+    els.newCount.textContent = draft.content.length + ' / ' + MAX_LEN;
+    setInlineError(els.noteError, '');
+    updateComposerReviewLabel();
+    closeReviewRow();
+  }
+
+  function resetComposer() {
+    var radios = els.noteForm.querySelectorAll('input[name="noteType"]');
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].checked = radios[i].value === '困惑';
+    }
+    els.newContent.value = '';
+    els.newReviewAt.value = '';
+    els.newCount.textContent = '0 / ' + MAX_LEN;
+    setInlineError(els.noteError, '');
+    updateComposerReviewLabel();
+    closeReviewRow();
+  }
+
   /* ============================================================
-     3. 渲染：统计、筛选与留言墙
+     3. 渲染：视图、搜索、筛选与留言墙
      ============================================================ */
 
   function updateSummary() {
+    var total = 0;
     var pending = 0;
     var answered = 0;
     for (var i = 0; i < state.notes.length; i++) {
-      if (state.notes[i].status === 'answered') answered++;
+      if (isArchived(state.notes[i])) continue;
+      total++;
+      if (hasReply(state.notes[i])) answered++;
       else pending++;
     }
-    els.statTotal.textContent = String(state.notes.length);
+    els.statTotal.textContent = String(total);
     els.statPending.textContent = String(pending);
     els.statAnswered.textContent = String(answered);
   }
 
+  function renderViewTabs() {
+    var counts = getViewCounts();
+    var html = '';
+    for (var i = 0; i < VIEWS.length; i++) {
+      var view = VIEWS[i];
+      var active = state.view === view;
+      html += '<button type="button" class="view-tab' + (active ? ' is-active' : '') + '" data-view="' + view + '" aria-pressed="' + (active ? 'true' : 'false') + '">';
+      html += '<span class="view-label">' + VIEW_LABELS[view] + '</span><span class="view-count">' + counts[view] + '</span>';
+      html += '</button>';
+    }
+    els.viewTabs.innerHTML = html;
+    els.wallViewNote.textContent = VIEW_NOTES[state.view];
+  }
+
   function renderFilters() {
-    var typeCounts = { all: state.notes.length };
-    var statusCounts = { all: state.notes.length, pending: 0, answered: 0 };
+    var base = getSearchBase();
+    var typeCounts = { all: base.length };
+    var replyCounts = { all: base.length, none: 0, has: 0 };
     for (var t = 0; t < TYPES.length; t++) typeCounts[TYPES[t]] = 0;
 
-    for (var i = 0; i < state.notes.length; i++) {
-      var note = state.notes[i];
+    for (var i = 0; i < base.length; i++) {
+      var note = base[i];
       if (typeCounts[note.type] === undefined) typeCounts[note.type] = 0;
       typeCounts[note.type]++;
-      if (statusCounts[note.status] === undefined) statusCounts[note.status] = 0;
-      statusCounts[note.status]++;
+      if (hasReply(note)) replyCounts.has++;
+      else replyCounts.none++;
     }
 
     var typeHtml = '<button type="button" class="filter-item' + (state.filterType === 'all' ? ' is-active' : '') + '" data-filter-type="all" aria-pressed="' + (state.filterType === 'all' ? 'true' : 'false') + '">全部<span class="filter-count">' + typeCounts.all + '</span></button>';
@@ -1563,30 +2014,32 @@ a { color: inherit; }
     }
     els.typeFilters.innerHTML = typeHtml;
 
-    var statuses = [
+    var replies = [
       { key: 'all', label: '全部' },
-      { key: 'pending', label: '待解答' },
-      { key: 'answered', label: '已回答' }
+      { key: 'none', label: '无回信' },
+      { key: 'has', label: '有回信' }
     ];
-    var statusHtml = '';
-    for (var k = 0; k < statuses.length; k++) {
-      var item = statuses[k];
-      var isActive = state.filterStatus === item.key;
-      statusHtml += '<button type="button" class="filter-item' + (isActive ? ' is-active' : '') + '" data-filter-status="' + item.key + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' + item.label + '<span class="filter-count">' + (statusCounts[item.key] || 0) + '</span></button>';
+    var replyHtml = '';
+    for (var k = 0; k < replies.length; k++) {
+      var item = replies[k];
+      var isActive = state.filterReply === item.key;
+      replyHtml += '<button type="button" class="filter-item' + (isActive ? ' is-active' : '') + '" data-filter-reply="' + item.key + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' + item.label + '<span class="filter-count">' + replyCounts[item.key] + '</span></button>';
     }
-    els.statusFilters.innerHTML = statusHtml;
+    els.replyFilters.innerHTML = replyHtml;
 
-    var filtering = state.filterType !== 'all' || state.filterStatus !== 'all';
+    var filtering = hasActiveConditions();
+    var viewTotal = getViewNotes(state.view).length;
     var visibleCount = getVisibleNotes().length;
     els.resultSummary.textContent = filtering
-      ? '找到 ' + visibleCount + ' 条留言 · 共 ' + state.notes.length + ' 条'
-      : '共 ' + state.notes.length + ' 条留言';
+      ? '找到 ' + visibleCount + ' 条 · 本视图共 ' + viewTotal + ' 条'
+      : '共 ' + viewTotal + ' 条留言';
     els.resetFilters.hidden = !filtering;
+    els.resetFilters.textContent = normalizeSearchQuery(state.searchQuery) ? '清除搜索与筛选' : '清除筛选';
     els.filterPanel.hidden = state.notes.length === 0;
   }
 
-  function detailHTML(note) {
-    var html = '<div class="entry-detail" id="note-detail-' + esc(note.id) + '">';
+  function detailHTML(note, archived) {
+    var html = '<div class="entry-detail" id="note-detail-' + esc(note.id) + '" tabindex="-1">';
     html += '<div class="answer-heading"><span>回信</span><span class="answer-count">' + note.answers.length + ' 封</span></div>';
 
     if (note.answers.length > 0) {
@@ -1596,27 +2049,39 @@ a { color: inherit; }
         html += '<li class="answer-item">';
         html += '<div class="answer-head">';
         html += '<time datetime="' + esc(isoTime(answer.createdAt)) + '">' + esc(formatTime(answer.createdAt)) + '</time>';
-        html += '<button type="button" class="answer-delete" data-action="delete-answer" data-answer-id="' + esc(answer.id) + '" aria-label="删除这封回信">删除</button>';
+        if (!archived) {
+          html += '<button type="button" class="answer-delete" data-action="delete-answer" data-answer-id="' + esc(answer.id) + '" aria-label="删除这封回信">删除</button>';
+        }
         html += '</div>';
         html += '<p class="answer-text">' + esc(answer.content) + '</p>';
         html += '</li>';
       }
       html += '</ol>';
     } else {
-      html += '<p class="answer-empty">还没有回信。等你想清楚时，再回来写给自己。</p>';
+      html += '<p class="answer-empty">' + (archived ? '还没有回信。' : '还没有回信。等你想清楚时，再回来写给自己。') + '</p>';
     }
 
-    html += '<form class="answer-form" data-answer-form="1" novalidate>';
-    html += '<label class="sr-only" for="answer-input-' + esc(note.id) + '">回信内容</label>';
-    html += '<textarea class="field-textarea" id="answer-input-' + esc(note.id) + '" data-answer-input="1" maxlength="' + MAX_LEN + '" rows="3" placeholder="现在的你，想对那时的自己说些什么？">' + esc(state.drafts[note.id] || '') + '</textarea>';
-    html += '<div class="answer-form-foot">';
-    html += '<p class="form-error" data-answer-error role="alert" hidden></p>';
-    html += '<button type="submit" class="btn btn-primary btn-small">贴上回信</button>';
-    html += '</div>';
-    html += '</form>';
+    if (archived) {
+      html += '<p class="answer-archived-hint">已归档。放回墙上后可继续回信。</p>';
+    } else {
+      html += '<form class="answer-form" data-answer-form="1" novalidate>';
+      html += '<label class="sr-only" for="answer-input-' + esc(note.id) + '">回信内容</label>';
+      html += '<textarea class="field-textarea" id="answer-input-' + esc(note.id) + '" data-answer-input="1" maxlength="' + MAX_LEN + '" rows="3" placeholder="现在的你，想对那时的自己说些什么？">' + esc(state.answerDrafts[note.id] || '') + '</textarea>';
+      html += '<div class="answer-form-foot">';
+      html += '<p class="form-error" data-answer-error role="alert" hidden></p>';
+      html += '<button type="submit" class="btn btn-primary btn-small">贴上回信</button>';
+      html += '</div>';
+      html += '</form>';
+    }
 
     html += '<div class="note-admin">';
+    if (archived) {
+      html += '<button type="button" class="text-btn" data-action="restore-note">放回墙上</button>';
+    }
     html += '<button type="button" class="text-btn" data-action="edit-note">编辑留言</button>';
+    if (!archived) {
+      html += '<button type="button" class="text-btn" data-action="archive-note">归档</button>';
+    }
     html += '<button type="button" class="text-btn text-danger" data-action="delete-note">删除留言</button>';
     html += '</div>';
     html += '</div>';
@@ -1625,17 +2090,27 @@ a { color: inherit; }
 
   function noteCardHTML(note) {
     var meta = typeMeta(note.type);
+    var archived = isArchived(note);
     var isOpen = state.expandedId === note.id;
     var answerCount = note.answers.length;
-    var nextStatus = note.status === 'answered' ? '待解答' : '已回答';
-    var toggleLabel = isOpen ? '收起' : (answerCount > 0 ? '查看 ' + answerCount + ' 封回信' : '写回信');
+    var due = isDue(note);
+    var toggleLabel;
+    if (isOpen) toggleLabel = '收起';
+    else if (archived) toggleLabel = '查看详情';
+    else if (answerCount > 0) toggleLabel = '查看 ' + answerCount + ' 封回信';
+    else toggleLabel = '写回信';
 
     var html = '<article class="entry ' + meta.className + '" data-note-id="' + esc(note.id) + '">';
 
     html += '<div class="entry-meta">';
     html += '<span class="entry-type">' + esc(note.type) + '</span>';
-    html += '<button type="button" class="status-toggle status-' + note.status + '" data-action="toggle-status" aria-label="当前状态：' + statusText(note.status) + '，点击改为' + nextStatus + '" title="点击改为' + nextStatus + '">' + statusText(note.status) + '<span class="status-swap" aria-hidden="true">⇄</span></button>';
+    html += '<span class="entry-reply-state' + (hasReply(note) ? ' has-reply' : '') + '">' + replyLabel(note) + '</span>';
     html += '<time class="entry-date" datetime="' + esc(isoTime(note.createdAt)) + '">' + esc(formatDate(note.createdAt)) + ' <span class="entry-time">' + esc(formatClock(note.createdAt)) + '</span></time>';
+    if (archived) {
+      html += '<span class="entry-archived">归档 ' + esc(formatDate(note.archivedAt)) + '</span>';
+    } else if (note.reviewAt) {
+      html += '<span class="entry-review' + (due ? ' is-due' : '') + '">回看 ' + esc(reviewDisplay(note.reviewAt)) + '</span>';
+    }
     html += '</div>';
 
     html += '<div class="entry-main">';
@@ -1650,7 +2125,7 @@ a { color: inherit; }
     html += '<button type="button" class="detail-toggle" data-action="toggle-detail" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="note-detail-' + esc(note.id) + '">' + toggleLabel + '<span class="toggle-mark" aria-hidden="true">' + (isOpen ? '↑' : '↓') + '</span></button>';
     html += '</div>';
 
-    if (isOpen) html += detailHTML(note);
+    if (isOpen) html += detailHTML(note, archived);
     html += '</div>';
     html += '</article>';
     return html;
@@ -1660,8 +2135,30 @@ a { color: inherit; }
     if (kind === 'filtered') {
       return '<div class="empty-state">'
         + '<h3>没有符合条件的留言</h3>'
-        + '<p>换一个类型或状态看看，或者把筛选清空。墙上的每一条留言都还在。</p>'
-        + '<button type="button" class="text-btn" data-action="clear-filters">清除筛选</button>'
+        + '<p>换一个关键词，或者清除搜索与筛选看看。墙上的留言都还在。</p>'
+        + '<button type="button" class="text-btn" data-action="clear-filters">清除搜索与筛选</button>'
+        + '</div>';
+    }
+    if (kind === 'active-empty') {
+      var counts = getViewCounts();
+      return '<div class="empty-state">'
+        + '<h3>在墙上暂时没有留言</h3>'
+        + '<p>已归档里还有 ' + counts.archived + ' 条，可以到那里重新放回。</p>'
+        + '<button type="button" class="text-btn" data-action="switch-view" data-view="archived">查看已归档</button>'
+        + '</div>';
+    }
+    if (kind === 'due-empty') {
+      return '<div class="empty-state">'
+        + '<h3>今天没有需要回看的留言</h3>'
+        + '<p>给留言设置回看日，到期后会出现在这里。</p>'
+        + '<button type="button" class="text-btn" data-action="switch-view" data-view="active">回到在墙上</button>'
+        + '</div>';
+    }
+    if (kind === 'archived-empty') {
+      return '<div class="empty-state">'
+        + '<h3>还没有归档的留言</h3>'
+        + '<p>不需要继续回信的留言可以归档，之后还能放回墙上。</p>'
+        + '<button type="button" class="text-btn" data-action="switch-view" data-view="active">回到在墙上</button>'
         + '</div>';
     }
     return '<div class="empty-state">'
@@ -1674,12 +2171,15 @@ a { color: inherit; }
   function renderWall() {
     var total = state.notes.length;
     if (total === 0) {
-      els.notesArea.innerHTML = emptyStateHTML('none');
+      els.notesArea.innerHTML = emptyStateHTML('all-empty');
       return;
     }
+    var viewNotes = getViewNotes(state.view);
     var visible = getVisibleNotes();
     if (visible.length === 0) {
-      els.notesArea.innerHTML = emptyStateHTML('filtered');
+      els.notesArea.innerHTML = viewNotes.length === 0
+        ? emptyStateHTML(state.view + '-empty')
+        : emptyStateHTML('filtered');
       return;
     }
     var entries = [];
@@ -1689,6 +2189,7 @@ a { color: inherit; }
 
   function render() {
     updateSummary();
+    renderViewTabs();
     renderFilters();
     renderWall();
   }
@@ -1915,8 +2416,43 @@ a { color: inherit; }
      5. 本地持久化与留言操作
      ============================================================ */
 
+  function notesBackup() {
+    return { notes: cloneNotes(state.notes), snapshot: state.snapshot };
+  }
+
+  function restoreNotesBackup(backup) {
+    state.notes = backup.notes;
+    state.snapshot = backup.snapshot;
+  }
+
+  function clearSearchAndFilters() {
+    state.searchQuery = '';
+    state.filterType = 'all';
+    state.filterReply = 'all';
+    state.expandedId = null;
+    if (els.searchInput) els.searchInput.value = '';
+  }
+
+  function ensureCreatedNoteVisible(note) {
+    if (!viewContains(note, state.view)) {
+      state.view = 'active';
+      clearSearchAndFilters();
+      return;
+    }
+    if (!noteMatchesCurrentList(note)) clearSearchAndFilters();
+  }
+
+  function clearExpandedIfHidden(note) {
+    if (state.expandedId === note.id && !noteMatchesCurrentList(note)) state.expandedId = null;
+  }
+
   function persist() {
-    var payload = JSON.stringify({ app: APP_NAME, version: DATA_VERSION, notes: state.notes });
+    var payload = JSON.stringify({
+      app: APP_NAME,
+      version: DATA_VERSION,
+      notes: state.notes,
+      preImportSnapshot: state.snapshot || null
+    });
     try {
       window.localStorage.setItem(STORAGE_KEY, payload);
       storageAvailable = true;
@@ -1929,7 +2465,7 @@ a { color: inherit; }
       storageAvailable = false;
       showStorageNotice(
         'save-error',
-        '本地保存失败：可能是浏览器存储空间不足，或正处于无痕模式。请尽快导出备份；在问题解决前，刷新页面可能会丢失刚才的改动。',
+        '本地保存失败：可能是浏览器存储空间不足，或正处于无痕模式。刚才的改动没有生效，请先导出备份。',
         '导出备份',
         function () { openBackupModal('normal'); }
       );
@@ -1937,15 +2473,24 @@ a { color: inherit; }
     }
   }
 
-  function feedbackAfterAction(ok, successMessage, failureMessage, relaxed) {
-    var message = ok ? successMessage : failureMessage;
-    if (relaxed) message += '（已切换筛选以显示这条留言）';
-    showToast(message);
-  }
-
   function handleNewInput() {
     els.newCount.textContent = els.newContent.value.length + ' / ' + MAX_LEN;
     setInlineError(els.noteError, '');
+    saveDraftState();
+  }
+
+  function handleComposerChange(event) {
+    if (event && event.target && event.target.id === 'newReviewAt') {
+      updateComposerReviewLabel();
+      closeReviewRow();
+    }
+    saveDraftState();
+  }
+
+  function handleSearchInput(event) {
+    state.searchQuery = event.target.value;
+    state.expandedId = null;
+    render();
   }
 
   function handleCreateNote(event) {
@@ -1964,24 +2509,37 @@ a { color: inherit; }
 
     var checked = els.noteForm.querySelector('input[name="noteType"]:checked');
     var type = checked && TYPES.indexOf(checked.value) !== -1 ? checked.value : '困惑';
+    var reviewAt = els.newReviewAt.value || null;
+    if (reviewAt && !isValidDateString(reviewAt)) {
+      setInlineError(els.noteError, '回看日格式不正确。');
+      focusAndReveal(els.newReviewAt);
+      return;
+    }
     var note = {
       id: uid('n'),
       type: type,
       content: content,
       createdAt: Date.now(),
-      status: 'pending',
-      answers: []
+      answers: [],
+      reviewAt: reviewAt,
+      archivedAt: null
     };
 
+    var backup = notesBackup();
     state.notes.push(note);
-    var relaxed = ensureNoteVisible(note);
     var ok = persist();
+    if (!ok) {
+      restoreNotesBackup(backup);
+      render();
+      showToast('保存失败，留言没有贴上');
+      return;
+    }
 
-    els.newContent.value = '';
-    els.newCount.textContent = '0 / ' + MAX_LEN;
-    setInlineError(els.noteError, '');
+    resetComposer();
+    saveDraftState();
+    ensureCreatedNoteVisible(note);
     render();
-    feedbackAfterAction(ok, '已经贴到墙上了', '已经贴上，但本地保存失败，请导出备份', relaxed);
+    showToast('已经贴到墙上了');
   }
 
   function toggleDetail(noteId) {
@@ -1993,19 +2551,14 @@ a { color: inherit; }
     } else {
       state.expandedId = noteId;
       render();
-      focusAndReveal(byId('answer-input-' + noteId));
+      var input = byId('answer-input-' + noteId);
+      if (input) {
+        focusAndReveal(input);
+      } else {
+        var detail = byId('note-detail-' + noteId);
+        if (detail) focusNoScroll(detail);
+      }
     }
-  }
-
-  function toggleStatus(note) {
-    note.status = note.status === 'answered' ? 'pending' : 'answered';
-    var relaxed = ensureNoteVisible(note);
-    var ok = persist();
-    render();
-    var card = els.notesArea.querySelector('[data-note-id="' + note.id + '"]');
-    if (card) focusNoScroll(card.querySelector('.status-toggle'));
-    var text = note.status === 'answered' ? '已标记为已回答' : '已改回待解答';
-    feedbackAfterAction(ok, text, text + '，但本地保存失败，请导出备份', relaxed);
   }
 
   function openEditModal(noteId) {
@@ -2013,6 +2566,8 @@ a { color: inherit; }
     if (!note) return;
     els.editId.value = note.id;
     els.editContent.value = note.content;
+    els.editReviewAt.value = note.reviewAt || '';
+    els.editReviewField.hidden = isArchived(note);
     var radios = els.editForm.querySelectorAll('input[name="editType"]');
     for (var i = 0; i < radios.length; i++) {
       radios[i].checked = radios[i].value === note.type;
@@ -2043,63 +2598,145 @@ a { color: inherit; }
     var checked = els.editForm.querySelector('input[name="editType"]:checked');
     var type = checked && TYPES.indexOf(checked.value) !== -1 ? checked.value : note.type;
 
+    var reviewAt = note.reviewAt;
+    if (!isArchived(note)) {
+      reviewAt = els.editReviewAt.value || null;
+      if (reviewAt && !isValidDateString(reviewAt)) {
+        setInlineError(els.editError, '回看日格式不正确。');
+        focusNoScroll(els.editReviewAt);
+        return;
+      }
+    }
+
+    var backup = notesBackup();
     note.content = content;
     note.type = type;
-    var relaxed = ensureNoteVisible(note);
+    if (!isArchived(note)) note.reviewAt = reviewAt;
     var ok = persist();
+    if (!ok) {
+      restoreNotesBackup(backup);
+      render();
+      setInlineError(els.editError, '本地保存失败，修改没有生效。请检查存储空间后重试。');
+      return;
+    }
     closeModal();
+    clearExpandedIfHidden(note);
     render();
     var card = els.notesArea.querySelector('[data-note-id="' + note.id + '"]');
     if (card) focusNoScroll(card.querySelector('.detail-toggle'));
-    feedbackAfterAction(ok, '留言已修改', '修改只在当前页面生效，本地保存失败，请导出备份', relaxed);
+    showToast('留言已修改');
   }
 
   function confirmDeleteNote(note) {
     var answerCount = note.answers.length;
     var message = answerCount > 0
       ? '这条留言和它的 ' + answerCount + ' 封回信会一起消失，且无法恢复。'
-      : '这条留言会从墙上消失，且无法恢复。';
+      : '这条留言会消失，且无法恢复。';
     showConfirm({
       title: '删除这条留言？',
       message: message,
       confirmLabel: '确认删除',
       cancelLabel: '再想想',
       onConfirm: function () {
-        var index = state.notes.indexOf(note);
+        var index = findNoteIndex(note.id);
         if (index === -1) return;
+        var backup = notesBackup();
         state.notes.splice(index, 1);
-        delete state.drafts[note.id];
         if (state.expandedId === note.id) state.expandedId = null;
         var ok = persist();
+        if (!ok) {
+          restoreNotesBackup(backup);
+          render();
+          showToast('删除失败，留言还在');
+          return;
+        }
+        delete state.answerDrafts[note.id];
+        saveDraftState();
+        if (state.notes.length === 0) {
+          state.view = 'active';
+          clearSearchAndFilters();
+        }
         render();
-        showToast(ok ? '留言已删除' : '留言已删除，但本地保存失败，请导出备份');
+        showToast('留言已删除');
       }
     });
+  }
+
+  function archiveNote(note) {
+    if (!note || isArchived(note)) return;
+    var backup = notesBackup();
+    note.archivedAt = Date.now();
+    note.reviewAt = null;
+    if (state.expandedId === note.id) state.expandedId = null;
+    var ok = persist();
+    if (!ok) {
+      restoreNotesBackup(backup);
+      render();
+      showToast('归档失败，留言没有变化');
+      return;
+    }
+    render();
+    showToast('已归档，可在「已归档」中找到');
+  }
+
+  function restoreNote(note) {
+    if (!note || !isArchived(note)) return;
+    var backup = notesBackup();
+    note.archivedAt = null;
+    note.reviewAt = null;
+    var ok = persist();
+    if (!ok) {
+      restoreNotesBackup(backup);
+      render();
+      showToast('放回失败，留言仍在已归档');
+      return;
+    }
+    state.view = 'active';
+    clearSearchAndFilters();
+    state.expandedId = note.id;
+    render();
+    var card = els.notesArea.querySelector('[data-note-id="' + note.id + '"]');
+    if (card) {
+      try {
+        card.scrollIntoView({ block: 'center' });
+      } catch (e) {
+        try { card.scrollIntoView(); } catch (e2) {}
+      }
+    }
+    var detail = byId('note-detail-' + note.id);
+    if (detail) focusNoScroll(detail);
+    showToast('已放回墙上');
   }
 
   function confirmDeleteAnswer(note, answerId) {
     var index = findAnswerIndex(note, answerId);
     if (index === -1) return;
     var isLast = note.answers.length === 1;
-    var willFlip = isLast && note.status === 'answered';
-    var message = '这封回信会消失，且无法恢复。' + (willFlip ? ' 它是留下的最后一封回信，删除后留言会回到「待解答」。' : '');
+    var message = '这封回信会消失，且无法恢复。' + (isLast ? ' 它是留下的最后一封回信，删除后这条留言会回到「无回信」。' : '');
     showConfirm({
       title: '删除这封回信？',
       message: message,
       confirmLabel: '确认删除',
       cancelLabel: '再想想',
       onConfirm: function () {
-        var currentIndex = findAnswerIndex(note, answerId);
+        var currentNote = findNote(note.id);
+        if (!currentNote) return;
+        var currentIndex = findAnswerIndex(currentNote, answerId);
         if (currentIndex === -1) return;
-        note.answers.splice(currentIndex, 1);
-        if (willFlip) note.status = 'pending';
-        var relaxed = ensureNoteVisible(note);
+        var backup = notesBackup();
+        currentNote.answers.splice(currentIndex, 1);
         var ok = persist();
+        if (!ok) {
+          restoreNotesBackup(backup);
+          render();
+          showToast('删除失败，回信还在');
+          return;
+        }
+        clearExpandedIfHidden(currentNote);
         render();
-        var card = els.notesArea.querySelector('[data-note-id="' + note.id + '"]');
+        var card = els.notesArea.querySelector('[data-note-id="' + currentNote.id + '"]');
         if (card) focusNoScroll(card.querySelector('.detail-toggle'));
-        var success = willFlip ? '回信已删除，留言回到待解答' : '回信已删除';
-        feedbackAfterAction(ok, success, success + '，但本地保存失败，请导出备份', relaxed);
+        showToast(isLast ? '回信已删除，留言回到无回信' : '回信已删除');
       }
     });
   }
@@ -2119,6 +2756,11 @@ a { color: inherit; }
       clearFilters(true);
       return;
     }
+    if (action === 'switch-view') {
+      if (event.preventDefault) event.preventDefault();
+      switchView(actionEl.getAttribute('data-view'), true);
+      return;
+    }
 
     var card = closestAttr(actionEl, 'data-note-id');
     if (!card) return;
@@ -2128,9 +2770,6 @@ a { color: inherit; }
     if (action === 'toggle-detail') {
       if (event.preventDefault) event.preventDefault();
       toggleDetail(note.id);
-    } else if (action === 'toggle-status') {
-      if (event.preventDefault) event.preventDefault();
-      toggleStatus(note);
     } else if (action === 'edit-note') {
       if (event.preventDefault) event.preventDefault();
       openEditModal(note.id);
@@ -2140,6 +2779,12 @@ a { color: inherit; }
     } else if (action === 'delete-answer') {
       if (event.preventDefault) event.preventDefault();
       confirmDeleteAnswer(note, actionEl.getAttribute('data-answer-id'));
+    } else if (action === 'archive-note') {
+      if (event.preventDefault) event.preventDefault();
+      archiveNote(note);
+    } else if (action === 'restore-note') {
+      if (event.preventDefault) event.preventDefault();
+      restoreNote(note);
     }
   }
 
@@ -2155,7 +2800,10 @@ a { color: inherit; }
     if (!target || !target.getAttribute || target.getAttribute('data-answer-input') === null) return;
     var card = closestAttr(target, 'data-note-id');
     if (!card) return;
-    state.drafts[card.getAttribute('data-note-id')] = target.value;
+    var noteId = card.getAttribute('data-note-id');
+    if (target.value === '') delete state.answerDrafts[noteId];
+    else state.answerDrafts[noteId] = target.value;
+    saveDraftState();
     var form = target.form || null;
     var errorEl = form ? form.querySelector('[data-answer-error]') : card.querySelector('[data-answer-error]');
     if (errorEl) setInlineError(errorEl, '');
@@ -2182,15 +2830,24 @@ a { color: inherit; }
       return;
     }
 
+    var dueBefore = isDue(note);
+    var backup = notesBackup();
     note.answers.push({ id: uid('a'), content: content, createdAt: Date.now() });
-    note.status = 'answered';
-    delete state.drafts[noteId];
-    var relaxed = ensureNoteVisible(note);
+    if (dueBefore) note.reviewAt = null;
     var ok = persist();
+    if (!ok) {
+      restoreNotesBackup(backup);
+      render();
+      showToast('保存失败，回信没有贴上');
+      return;
+    }
+    delete state.answerDrafts[noteId];
+    saveDraftState();
+    clearExpandedIfHidden(note);
     render();
     var newInput = byId('answer-input-' + noteId);
     if (newInput) focusAndReveal(newInput);
-    feedbackAfterAction(ok, '回信已贴上', '回信已贴上，但本地保存失败，请导出备份', relaxed);
+    showToast(dueBefore ? '回信已贴上，回看日已清除' : '回信已贴上');
   }
 
   function handleFilterClick(event) {
@@ -2207,23 +2864,40 @@ a { color: inherit; }
       return;
     }
 
-    var statusBtn = closestAttr(event.target, 'data-filter-status');
-    if (statusBtn) {
-      var newStatus = statusBtn.getAttribute('data-filter-status');
-      if (state.filterStatus !== newStatus) {
-        state.filterStatus = newStatus;
+    var replyBtn = closestAttr(event.target, 'data-filter-reply');
+    if (replyBtn) {
+      var newReply = replyBtn.getAttribute('data-filter-reply');
+      if (state.filterReply !== newReply) {
+        state.filterReply = newReply;
         state.expandedId = null;
         render();
       }
-      var activeStatus = els.statusFilters.querySelector('[data-filter-status="' + newStatus + '"]');
-      if (activeStatus) focusNoScroll(activeStatus);
+      var activeReply = els.replyFilters.querySelector('[data-filter-reply="' + newReply + '"]');
+      if (activeReply) focusNoScroll(activeReply);
     }
   }
 
+  function switchView(view, focusTab) {
+    if (!VIEW_LABELS[view]) return;
+    if (state.view !== view) {
+      state.view = view;
+      clearSearchAndFilters();
+      render();
+    }
+    if (focusTab) {
+      var activeTab = els.viewTabs.querySelector('[data-view="' + state.view + '"]');
+      if (activeTab) focusNoScroll(activeTab);
+    }
+  }
+
+  function handleViewTabClick(event) {
+    var tab = closestAttr(event.target, 'data-view');
+    if (!tab) return;
+    switchView(tab.getAttribute('data-view'), true);
+  }
+
   function clearFilters(focusFirst) {
-    state.filterType = 'all';
-    state.filterStatus = 'all';
-    state.expandedId = null;
+    clearSearchAndFilters();
     render();
     if (focusFirst) {
       var chip = els.typeFilters.querySelector('[data-filter-type="all"]');
@@ -2251,11 +2925,11 @@ a { color: inherit; }
       backupTextValue = JSON.stringify(buildBackupPayload(), null, 2);
       els.backupKicker.textContent = '备份';
       els.backupTitle.textContent = '把整面墙收好';
-      els.backupMessage.textContent = '备份里包含全部留言和回信。文件只会保存到你选择的位置，不会上传到任何地方。';
+      els.backupMessage.textContent = '备份里包含全部留言、回信、归档状态和回看日。文件只会保存到你选择的位置，不会上传到任何地方。';
       var hint = isWeChat
         ? '微信内可能无法直接下载文件。最稳妥的方式是点「复制备份内容」，粘贴到微信收藏、文件传输助手或备忘录里保存。'
         : '下载后请把 JSON 文件放到安全的位置。以后在「导入恢复」里选择这份文件，或粘贴备份文本，就能恢复。';
-      if (state.notes.length === 0) hint += ' 当前墙上还没有留言，这会是一份空备份。';
+      if (state.notes.length === 0) hint += ' 当前还没有留言，这会是一份空备份。';
       els.backupHint.textContent = hint;
       els.downloadBackupBtn.textContent = isWeChat ? '尝试下载文件' : '下载 JSON 文件';
       els.copyBackupBtn.textContent = '复制备份内容';
@@ -2373,8 +3047,9 @@ a { color: inherit; }
   function openImportModal() {
     setInlineError(els.importError, '');
     els.importHint.textContent = isWeChat
-      ? '微信里如果选不了文件，可以直接粘贴备份文本。导入会覆盖当前墙上的全部留言，且无法撤销，建议先导出当前备份。'
-      : '导入会覆盖当前墙上的全部留言，且无法撤销。建议先导出一份当前备份。';
+      ? '微信里如果选不了文件，可以直接粘贴备份文本。导入会覆盖当前全部留言；覆盖前会自动保留一份上一版。仍建议先导出当前备份。'
+      : '导入会覆盖当前全部留言；覆盖前会自动保留一份上一版。仍建议先导出一份当前备份。';
+    renderSnapshotBox();
     showModal(els.importModal);
   }
 
@@ -2422,11 +3097,13 @@ a { color: inherit; }
 
     pendingImport = notes;
     var currentCount = state.notes.length;
+    var currentCounts = getViewCounts();
     var answerCount = totalAnswers(notes);
+    var importedArchived = countArchived(notes);
     var title = currentCount > 0 ? '覆盖当前全部留言？' : '导入这份备份？';
-    var message = '这份备份包含 ' + notes.length + ' 条留言、' + answerCount + ' 封回信。';
+    var message = '这份备份包含 ' + notes.length + ' 条留言（' + importedArchived + ' 条已归档）、' + answerCount + ' 封回信。';
     if (currentCount > 0) {
-      message += '导入后会覆盖当前墙上的 ' + currentCount + ' 条留言，且无法撤销。';
+      message += '导入后会覆盖当前共 ' + currentCount + ' 条留言（' + currentCounts.active + ' 条在墙上、' + currentCounts.archived + ' 条已归档）；当前数据会先保存为上一版，之后可以恢复。';
     } else {
       message += '导入后将成为这面墙的全部内容。';
     }
@@ -2444,42 +3121,92 @@ a { color: inherit; }
     });
   }
 
-  function applyPendingImport() {
-    if (!pendingImport) return;
-    var notes = pendingImport;
-    pendingImport = null;
-
-    var oldNotes = state.notes;
-    var oldFilterType = state.filterType;
-    var oldFilterStatus = state.filterStatus;
-    var oldExpanded = state.expandedId;
-    var oldDrafts = state.drafts;
-
-    state.notes = notes;
-    state.filterType = 'all';
-    state.filterStatus = 'all';
-    state.expandedId = null;
-    state.drafts = {};
-
-    var ok = persist();
-    if (!ok) {
-      state.notes = oldNotes;
-      state.filterType = oldFilterType;
-      state.filterStatus = oldFilterStatus;
-      state.expandedId = oldExpanded;
-      state.drafts = oldDrafts;
-      render();
-      showToast('导入失败：本地存储空间不足，原有留言没有改动');
+  function renderSnapshotBox() {
+    if (!state.snapshot) {
+      els.snapshotBox.hidden = true;
+      els.snapshotSummary.textContent = '';
       return;
     }
+    var snapshot = state.snapshot;
+    var archived = countArchived(snapshot.notes);
+    var answers = totalAnswers(snapshot.notes);
+    els.snapshotSummary.textContent = '保留于 ' + formatTime(snapshot.createdAt) + '：' + snapshot.notes.length + ' 条留言（' + archived + ' 条已归档）、' + answers + ' 封回信。';
+    els.snapshotBox.hidden = false;
+  }
 
+  function handleRestoreSnapshot() {
+    if (!state.snapshot) return;
+    var snapshot = state.snapshot;
+    var currentCounts = getViewCounts();
+    var message = '会用上一版（' + snapshot.notes.length + ' 条留言、' + totalAnswers(snapshot.notes) + ' 封回信）覆盖当前共 ' + state.notes.length + ' 条留言（' + currentCounts.active + ' 条在墙上、' + currentCounts.archived + ' 条已归档）。当前数据会先保存为新的上一版，之后仍可换回来。';
+    showConfirm({
+      title: '恢复上一版？',
+      message: message,
+      confirmLabel: '恢复这一版',
+      cancelLabel: '取消',
+      onConfirm: applySnapshotRestore,
+      onCancel: function () { showModal(els.importModal); }
+    });
+  }
+
+  function applySnapshotRestore() {
+    if (!state.snapshot) return;
+    var backup = notesBackup();
+    var snapshotNotes = cloneNotes(state.snapshot.notes);
+    var currentNotes = cloneNotes(state.notes);
+    state.notes = snapshotNotes;
+    state.snapshot = { notes: currentNotes, createdAt: Date.now() };
+    var ok = persist();
+    if (!ok) {
+      restoreNotesBackup(backup);
+      render();
+      showToast('恢复失败，原来的数据没有变化');
+      return;
+    }
+    state.view = 'active';
+    clearSearchAndFilters();
+    state.answerDrafts = {};
+    saveDraftState();
+    clearImportFields();
     state.rawLoadError = null;
     hideStorageNotice('partial');
+    render();
+    showToast('已恢复上一版');
+  }
+
+  function clearImportFields() {
+    pendingImport = null;
     els.importText.value = '';
     els.importFile.value = '';
     els.importFileName.textContent = '';
     els.importFileName.hidden = true;
     setInlineError(els.importError, '');
+  }
+
+  function applyPendingImport() {
+    if (!pendingImport) return;
+    var notes = pendingImport;
+    pendingImport = null;
+
+    var backup = notesBackup();
+    state.notes = notes;
+    state.snapshot = { notes: backup.notes, createdAt: Date.now() };
+
+    var ok = persist();
+    if (!ok) {
+      restoreNotesBackup(backup);
+      render();
+      showToast('导入失败：本地存储空间不足，原有留言没有改动');
+      return;
+    }
+
+    state.view = 'active';
+    clearSearchAndFilters();
+    state.answerDrafts = {};
+    saveDraftState();
+    state.rawLoadError = null;
+    hideStorageNotice('partial');
+    clearImportFields();
     render();
     showToast(notes.length > 0 ? '备份已导入，恢复了 ' + notes.length + ' 条留言' : '备份已导入，墙上现在是空的');
   }
@@ -2504,9 +3231,16 @@ a { color: inherit; }
     els.newContent = byId('newContent');
     els.newCount = byId('newCount');
     els.noteError = byId('noteError');
+    els.reviewToggle = byId('reviewToggle');
+    els.reviewRow = byId('reviewRow');
+    els.newReviewAt = byId('newReviewAt');
+    els.clearNewReviewDate = byId('clearNewReviewDate');
     els.filterPanel = byId('filterPanel');
+    els.viewTabs = byId('viewTabs');
+    els.searchInput = byId('searchInput');
     els.typeFilters = byId('typeFilters');
-    els.statusFilters = byId('statusFilters');
+    els.replyFilters = byId('replyFilters');
+    els.wallViewNote = byId('wallViewNote');
     els.resultSummary = byId('resultSummary');
     els.resetFilters = byId('resetFilters');
     els.notesArea = byId('notesArea');
@@ -2518,6 +3252,9 @@ a { color: inherit; }
     els.editContent = byId('editContent');
     els.editCount = byId('editCount');
     els.editError = byId('editError');
+    els.editReviewField = byId('editReviewField');
+    els.editReviewAt = byId('editReviewAt');
+    els.clearEditReviewDate = byId('clearEditReviewDate');
     els.confirmModal = byId('confirmModal');
     els.confirmTitle = byId('confirmTitle');
     els.confirmMessage = byId('confirmMessage');
@@ -2538,6 +3275,9 @@ a { color: inherit; }
     els.importFileName = byId('importFileName');
     els.importSubmitBtn = byId('importSubmitBtn');
     els.importHint = byId('importHint');
+    els.snapshotBox = byId('snapshotBox');
+    els.snapshotSummary = byId('snapshotSummary');
+    els.restoreSnapshotBtn = byId('restoreSnapshotBtn');
     els.toast = byId('toast');
   }
 
@@ -2559,9 +3299,25 @@ a { color: inherit; }
 
     els.noteForm.addEventListener('submit', handleCreateNote);
     els.newContent.addEventListener('input', handleNewInput);
+    els.noteForm.addEventListener('change', handleComposerChange);
+    els.reviewToggle.addEventListener('click', function () {
+      var opening = els.reviewRow.hidden;
+      els.reviewRow.hidden = !opening;
+      els.reviewToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (opening) focusAndReveal(els.newReviewAt);
+    });
+    els.clearNewReviewDate.addEventListener('click', function () {
+      els.newReviewAt.value = '';
+      updateComposerReviewLabel();
+      closeReviewRow();
+      saveDraftState();
+      focusNoScroll(els.reviewToggle);
+    });
 
+    els.viewTabs.addEventListener('click', handleViewTabClick);
+    els.searchInput.addEventListener('input', handleSearchInput);
     els.typeFilters.addEventListener('click', handleFilterClick);
-    els.statusFilters.addEventListener('click', handleFilterClick);
+    els.replyFilters.addEventListener('click', handleFilterClick);
     els.resetFilters.addEventListener('click', function () {
       clearFilters(true);
     });
@@ -2575,6 +3331,10 @@ a { color: inherit; }
       els.editCount.textContent = els.editContent.value.length + ' / ' + MAX_LEN;
       setInlineError(els.editError, '');
     });
+    els.clearEditReviewDate.addEventListener('click', function () {
+      els.editReviewAt.value = '';
+      focusNoScroll(els.editReviewAt);
+    });
 
     els.confirmOk.addEventListener('click', acceptConfirm);
     els.downloadBackupBtn.addEventListener('click', downloadBackup);
@@ -2584,6 +3344,7 @@ a { color: inherit; }
     els.importText.addEventListener('input', function () {
       setInlineError(els.importError, '');
     });
+    els.restoreSnapshotBtn.addEventListener('click', handleRestoreSnapshot);
 
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('keydown', handleDocumentKeydown);
@@ -2597,8 +3358,26 @@ a { color: inherit; }
     storageAvailable = checkStorage();
     var loaded = readStoredState();
     state.notes = loaded.notes || [];
+    state.snapshot = loaded.snapshot || null;
     state.rawLoadError = null;
-    els.newCount.textContent = '0 / ' + MAX_LEN;
+    state.view = 'active';
+    state.searchQuery = '';
+    state.filterType = 'all';
+    state.filterReply = 'all';
+    state.expandedId = null;
+    els.searchInput.value = '';
+
+    var draftState = readDraftState(state.notes);
+    state.answerDrafts = draftState.answers || {};
+    if (draftState.composer) {
+      restoreComposerDraft(draftState.composer);
+    } else {
+      els.newCount.textContent = '0 / ' + MAX_LEN;
+      els.newReviewAt.value = '';
+      updateComposerReviewLabel();
+      closeReviewRow();
+    }
+
     render();
 
     if (loaded.error === 'corrupt') {
