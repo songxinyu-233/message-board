@@ -2495,7 +2495,9 @@ a { color: inherit; }
       storageAvailable = false;
       showStorageNotice(
         'save-error',
-        '本地保存失败：可能是浏览器存储空间不足，或正处于无痕模式。刚才的改动没有生效，请先导出备份。',
+        isNativeApp
+          ? '本地保存失败：可能是设备存储空间不足。刚才的改动没有生效，请先导出备份。'
+          : '本地保存失败：可能是浏览器存储空间不足，或正处于无痕模式。刚才的改动没有生效，请先导出备份。',
         '导出备份',
         function () { openBackupModal('normal'); }
       );
@@ -3447,7 +3449,9 @@ a { color: inherit; }
     } else if (loaded.error === 'unavailable' || !storageAvailable) {
       showStorageNotice(
         'unavailable',
-        '当前浏览器无法使用本地存储（可能处于无痕模式），留言在刷新或关闭页面后会丢失。请务必导出备份。',
+        isNativeApp
+          ? '当前应用无法使用本地存储，留言在关闭应用后会丢失。请务必导出备份。'
+          : '当前浏览器无法使用本地存储（可能处于无痕模式），留言在刷新或关闭页面后会丢失。请务必导出备份。',
         '导出备份',
         function () { openBackupModal('normal'); }
       );
